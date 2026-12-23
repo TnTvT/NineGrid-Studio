@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NineGrid Studio V0.4 · 浮雕编辑器</title>
+<title>NineGrid Studio V0.5 · 浮雕编辑器</title>
 <meta name="description" content="NineGrid Studio 让你在浏览器中分色、调节耗材层数与曲线，预览并导出四色浮雕 3MF。图片在本机处理。">
 <link rel="icon" href="data:,">
 <style>:root{--ink:#202a30;--muted:#62707b;--b:#dce3e6;--light:#f3f6f7;--teal:#087f69;--soft:#e3f5ef;--w:clamp(342px,26vw,395px);--pad:22px;--shadow:0 2px 5px #1d383e0a,0 4px 16px #23373e06}
@@ -372,6 +372,69 @@ aside section{padding-block:8px 10px}.controls{margin-top:6px;gap:6px}#segContro
 .projectLink{color:var(--teal);white-space:nowrap;text-decoration:none}
 .projectLink:hover{text-decoration:underline}
 @media(max-width:900px){footer .projectLink{display:none}}
+.modelView :is(#info,#riskTools,#tools,#compare,#pixel,#toolHint){display:none}
+#workspace.modelView.lightSlice{background-color:#465564;background-image:radial-gradient(#5b6a77 .8px,transparent .9px)}
+.modelView #zoomBar{left:16px;transform:none}
+#slicePanel{left:50%;transform:translateX(-50%);bottom:18px;width:min(450px,calc(100% - 30px));padding:11px 16px 9px;display:block;font-size:12px;box-shadow:0 5px 20px #23373e14}
+#slicePanel .row{gap:10px}
+#sliceNumber{font-size:14px;color:var(--ink);white-space:nowrap}
+#sliceZ{color:var(--muted);white-space:nowrap}
+#sliceStock{display:flex;gap:6px;align-items:center;min-width:0;flex:1}
+#sliceLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sliceChip{width:14px;height:14px;flex:none;border-radius:4px;border:1px solid #162b342b}
+#slicePanel button{min-height:25px;font-size:12px;padding:0 8px}
+#slicePanel .sliceRail{margin:5px -7px;gap:6px}
+#sliceRange{height:26px;touch-action:none}
+#sliceRange::-webkit-slider-runnable-track{height:8px;box-shadow:inset 0 0 0 1px #24373f22}
+#sliceRange::-webkit-slider-thumb{height:18px;width:18px;margin-top:-5px;box-shadow:0 0 0 2px white,0 1px 5px #17262d80}
+#sliceRange::-moz-range-track{height:8px;background:var(--rail);border-radius:6px}
+#slicePanel .sliceFoot{color:var(--muted);gap:5px}
+#sliceStats{margin-right:auto}
+#slicePanel #sliceHelp{gap:4px;padding:0 4px}
+#sliceHelp .icon{width:14px}
+#slicePanel #sliceFull:disabled{opacity:.55}
+@media(max-width:1210px){
+ .modelView #zoomBar{left:10px;bottom:146px;flex-direction:column;padding:2px}
+ .modelView #zoomBar .rule{display:none}
+ .modelView #zoomBar button{min-height:26px;min-width:28px;padding:0 4px}
+ .modelView #zoomBar #scale{font-size:11px;min-width:32px}
+}
+@media(max-width:740px){
+ .modelView #zoomBar{bottom:121px;left:4px}
+ #slicePanel{width:calc(100% - 14px);bottom:7px;padding:6px 9px}
+ #slicePanel .row{gap:6px}
+ #slicePanel button{padding:0 5px;font-size:11px}
+ #sliceNumber{font-size:12px}
+ #slicePanel .sliceRail{margin:3px -3px}
+ #slicePanel .sliceFoot{font-size:11px;gap:2px}
+ #sliceStock{gap:4px}
+}
+@media(max-width:360px){#sliceChip{display:none}#slicePanel{font-size:11px}#sliceZ{font-size:10px}}
+#dialog.tipWindow{width:min(924px,96vw)}
+#tipLayout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:20px;align-items:center}
+#tipMap{display:block;width:min(100%,68vh);cursor:crosshair;border-radius:7px;margin:auto}
+#tipScope{margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tipSide button:not(.primary,.outline){font-size:12px;padding:0 6px}
+#tipCrops{display:flex;gap:6px;margin:14px 0 20px;color:var(--muted);font-size:12px;text-align:center}
+#tipCrops div{min-width:0}
+#tipCrops canvas{display:block;width:100%;margin-bottom:5px;border-radius:6px;background:var(--light)}
+#tipSide label{gap:7px;font-size:13px}
+#tipLength{width:100%;height:28px;margin:2px 0 12px}
+#tipLengthText{margin-left:auto;font-weight:600;color:var(--teal)}
+#tipMarks{margin:0;accent-color:var(--teal)}
+#tipStats{border-radius:6px;background:var(--soft);color:#106c5b;padding:9px 10px;margin:14px 0 8px;font-size:13px}
+#tipSide .row{gap:6px}
+#tipSide .tipActions{justify-content:flex-end}
+#dialogBody #tipApply{margin:0;width:auto}
+@media(max-width:740px){
+ #dialog.tipWindow{padding:12px}
+ #tipLayout{display:block}
+ #tipMap{width:min(100%,35dvh);margin:0 auto 8px}
+ #tipCrops{margin:4px auto 8px;max-width:220px}
+ #tipStats{margin:6px 0}
+ #tipLength{margin:0}
+ #tipSide p{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -412,6 +475,25 @@ aside section{padding-block:8px 10px}.controls{margin-top:6px;gap:6px}#segContro
       <div id="measureY" class="measure"><span>60 mm</span></div>
     </div>
     <div id="brushCursor" hidden></div>
+  </div>
+  <div id="slicePanel" class="float" role="group" aria-label="逐层预览" hidden>
+    <div class="row sliceHead">
+      <strong id="sliceNumber"></strong><span id="sliceZ"></span>
+      <div id="sliceStock"><i class="swatch" id="sliceChip"></i><span id="sliceLabel"></span></div>
+      <div class="miniTabs" id="sliceTabs">
+        <button id="sliceStack" aria-pressed="true">累积</button><button id="sliceOnly" aria-pressed="false">单层</button>
+      </div>
+    </div>
+    <div class="row sliceRail">
+      <button id="slicePrev" title="上一层" data-i="Minus"></button>
+      <input type="range" min="1" max="29" step="1" value="29" id="sliceRange" aria-label="预览到第几层">
+      <button id="sliceNext" title="下一层" data-i="Plus"></button>
+    </div>
+    <div class="row sliceFoot">
+      <span id="sliceStats"></span>
+      <button id="sliceHelp" title="查看层高与预览说明">按模型估算 <i data-i="CircleHelp"></i></button>
+      <button id="sliceFull" class="tint">看完整模型</button>
+    </div>
   </div>
   <div id="tonePin" hidden></div>
   <div id="toneBar" class="float" role="group" aria-label="点击调色" hidden>
@@ -534,6 +616,7 @@ aside section{padding-block:8px 10px}.controls{margin-top:6px;gap:6px}#segContro
   <section>
     <div class="sectionHead">
       <h2><button class="fold" aria-expanded="true"><i data-i="Layers3"></i>耗材分层</button></h2>
+      <button id="taperOpen" class="tint" title="让人物亮线的末端逐层收尖"><i data-i="Layers"></i>线尾渐变</button>
       <button id="restoreLayers" class="smallText" title="恢复默认配方"><i data-i="RotateCcw"></i>重置</button>
     </div>
     <div class="controls" id="materialControls">
@@ -760,6 +843,7 @@ function calculate(){
   if(l===k+1)grayRisk++;
   if(demo&&Math.floor((refZ[i]-1200+40)/80)===l)matching++;
  }
+ if(view==='model')slices.sync(highest);
  $('risk').querySelector('span').textContent='单层灰 '+(grayRisk/area*100).toFixed(2)+'%';
  $('dims').textContent='60 × 60 × '+(highest/1000).toFixed(highest%10?3:2)+' mm';
  $('count').textContent='共 '+(state.base-1+Math.round((highest-base)/80))+' 层';
@@ -808,38 +892,114 @@ function render(mask=false){
 }
 function flush(){if(frame){cancelAnimationFrame(frame);drawPreview()}}
 
+// Print positions are absolute (including the backplate). The editing mesh
+// always stays at full height, even during export from a single-layer view.
+const slices=(()=>{
+ const levels=plane(),range=$('sliceRange');
+ let baseLayers=0,total=0,current=0,only=false,coverage=[];
+ const zAt=n=>n<=baseLayers?(n+1)*100:state.base*100+(n-baseLayers)*80;
+ const material=n=>codeOf(Math.max(0,n-baseLayers));
+ function sync(highest){
+  const atTop=current===0||current===total;
+  baseLayers=state.base-1;
+  total=baseLayers+Math.round((highest-state.base*100)/80);
+  coverage=new Uint32Array(total+1);
+  for(let i=0;i<area;i++){
+   const n=baseLayers+Math.floor((zmap[i]-state.base*100+40)/80);
+   levels[i]=n;coverage[n]++;
+  }
+  for(let i=total-1;i>0;i--)coverage[i]+=coverage[i+1];
+  current=atTop?total:Math.min(total,current);
+  range.max=total;
+  const stops=[];
+  for(let n=1;n<=total;n++){
+   const color=palette(state.codes[material(n)]).hex;
+   stops.push(color+' '+(100*(n-1)/total)+'% '+(100*n/total)+'%');
+  }
+  range.style.setProperty('--rail','linear-gradient(90deg,'+stops.join(',')+')');
+  update();
+ }
+ function update(){
+  const stock=palette(state.codes[material(current)]),z=(zAt(current)/1000).toFixed(2);
+  const pct=coverage[current]*100/area;
+  range.value=current;
+  $('sliceNumber').textContent='第 '+current+' / '+total+' 层';
+  $('sliceZ').textContent=z+' mm';
+  $('sliceChip').style.background=stock.hex;
+  const [r,g,b]=RGB(stock.hex);
+  $('workspace').classList.toggle('lightSlice',only&&.299*r+.587*g+.114*b>160);
+  $('sliceLabel').textContent=stock.name;
+  $('sliceStock').title=stock.series+' · '+stock.name+' '+stock.code;
+  const segment=current<=baseLayers?'背板':current<=baseLayers+state.ends[2]?'人物':'纯色';
+  $('sliceStats').textContent=segment+' · 覆盖 '+(pct<.01?'<0.01':+pct.toFixed(2))+'%';
+  range.setAttribute('aria-valuetext',$('sliceNumber').textContent+'，'+segment+'，'+z+' mm，'+stock.name);
+  $('slicePrev').disabled=current===1;$('sliceNext').disabled=current===total;
+  $('sliceFull').disabled=current===total&&!only;
+  for(const b of [$('sliceStack'),$('sliceOnly')]){
+   const selected=only===(b.id==='sliceOnly');
+   b.classList.toggle('active',selected);b.setAttribute('aria-pressed',selected);
+  }
+ }
+ function move(n,single=only){
+  current=clamp(n,1,total);only=single;update();relief.update();
+ }
+ function setup(){
+  range.oninput=()=>move(+range.value);
+  $('slicePrev').onclick=()=>move(current-1);
+  $('sliceNext').onclick=()=>move(current+1);
+  $('sliceStack').onclick=()=>move(current,false);
+  $('sliceOnly').onclick=()=>move(current,true);
+  $('sliceFull').onclick=()=>move(total,false);
+  $('sliceHelp').onclick=()=>dialog('逐层预览','<p>累积显示打印到当前层的形状和近似混色。单层只显示这层有材料的位置，颜色取自当前耗材。覆盖率按整张 60 mm 方板计算。</p><p>首层 0.20 mm，背板其余层 0.10 mm，浮雕每层 0.08 mm。选中滑块后可用方向键逐层查看，Home 和 End 跳到首层和末层。</p><p>按模型高度估算，未模拟喷嘴宽度、走线和细缝合并。导出始终包含完整模型，实际路径请用 Bambu Studio 确认。</p>');
+ }
+ return {setup,sync,levels,reset(){current=total=0;only=false},
+  frame(){
+   const colors=toneColors(false);
+   return {current,only,baseLayers,z:zAt(current),bottom:current===1?0:zAt(current-1),
+    colors,ink:RGB(palette(state.codes[material(current)]).hex)};
+  }
+ };
+})();
+
 /* Orthographic height field. Project front-to-back columns, hiding spans behind the near surface.
    All coordinates are derived from the same micrometre grid used for 3MF export. */
 const relief=(()=>{
- let yaw=-.32,tilt=.72,tex,heights,raf;
+ let yaw=-.32,tilt=.72,raf;
  const canvas=$('model'),ctx=canvas.getContext('2d');
  function paint(){
-  raf=0;if(!tex||view!=='model')return;
+  raf=0;if(view!=='model')return;
+  const {current,only,baseLayers,z:ceiling,bottom,colors,ink}=slices.frame();
+  if(!current)return;
+  const levels=slices.levels;
   const n=clamp(Math.round(displaySize*1.55*devicePixelRatio*zoom),540,1580);
   if(canvas.width!==n)canvas.width=canvas.height=n;
   const out=ctx.createImageData(n,n),buf=out.data;
   const cs=Math.cos(yaw),sn=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
   const span=1.48,ppu=n/span,sx=cs*N,sy=sn*N;
   const top=new Int32Array(n);top.fill(n);
-  const tint=toneColors(false)[1],base=state.base*100,center=maxZ()/2;
+  const base=state.base*100,center=maxZ()/2;
   // Each scan line advances by at most 0.7 output pixels.
   const step=.68/Math.max(ppu,N);
   for(let v=.715;v>=-.715;v-=step){
    let x0=N*.5+v*sy-sx*span*.5,y0=N*.5+v*sx+sy*span*.5;
-   const yMid=n*.5+v*ct*ppu,foot=Math.round(yMid+center/60000*st*ppu);
+   const yMid=n*.5+v*ct*ppu,foot=Math.round(yMid+(center-(only?bottom:0))/60000*st*ppu);
    for(let col=0;col<n;col++,x0+=sx/ppu,y0-=sy/ppu){
     if(x0<0||x0>=N||y0<0||y0>=N)continue;
-    const j=(y0|0)*N+(x0|0),z=heights[j];
+    const j=(y0|0)*N+(x0|0),level=levels[j];
+    if(only&&level<current)continue;
+    const z=level>=current?ceiling:base+80*(level-baseLayers);
     const edge=Math.round(yMid-(z-center)/60000*st*ppu);
     if(edge>=top[col])continue;
-    const pos=j*4,stop=Math.min(foot,top[col]),grad=(z-heights[Math.max(0,j-N-1)])/700;
-    const light=clamp(.98+.16*grad,.7,1.16);
+    const stop=Math.min(Math.max(foot,edge+1),top[col]);
+    const grad=(Math.min(current,level)-Math.min(current,levels[Math.max(0,j-N-1)]))*.018;
+    const light=only?1:clamp(.98+grad,.7,1.16);
+    const surface=only?ink:colors[Math.max(0,Math.min(current,level)-baseLayers)];
     for(let row=edge;row<stop;row++){
      const k=(row*n+col)*4;
      const side=row>edge+1,depth=z-(row-edge)*60000/(ppu*st);
-     const color=depth<base&&side?tint:tex,offset=color===tint?0:pos;
+     const color=side&&!only?colors[Math.max(0,Math.ceil((depth-base)/80))]:surface;
      const l=side?.65:light;
-     buf[k]=color[offset]*l;buf[k+1]=color[offset+1]*l;buf[k+2]=color[offset+2]*l;buf[k+3]=255;
+     buf[k]=color[0]*l;buf[k+1]=color[1]*l;buf[k+2]=color[2]*l;buf[k+3]=255;
     }
     top[col]=edge;
    }
@@ -848,7 +1008,7 @@ const relief=(()=>{
  }
  const queue=()=>{if(!raf)raf=requestAnimationFrame(paint)};
  return {
-  update(image,z){tex=image.data;heights=z;queue()},
+  update:queue,
   rotate(x,y){yaw+=x*.009;tilt=clamp(tilt+y*.009,.04,1.49);queue()},
   reset(){yaw=-.32;tilt=.72;queue()}
  };
@@ -1845,11 +2005,11 @@ function layout(){
  const space=w<400?105:small?125:185;
  const fit=Math.max(120,Math.min(w-space,h-(small?152:h<710?184:206)));
  displaySize=Math.round(fit);
- const shift=small?15:0;
+ const shift=view==='model'?0:small?15:0;
  for(const el of [art,modelWrap]){
   const dim=(el===art?1:1.33)*displaySize*zoom;
   el.style.width=el.style.height=dim+'px';
-  el.style.transform='translate(-50%,-50%) translate('+(dx+shift)+'px,'+(dy-6)+'px)';
+  el.style.transform='translate(-50%,-50%) translate('+(dx+shift)+'px,'+(dy-(view==='model'?42:6))+'px)';
  }
  $('scale').textContent=Math.round(zoom*100)+'%';
  $('measureX').hidden=$('measureY').hidden=zoom>1.05||compare;
@@ -1877,6 +2037,8 @@ function setView(v){
  if(v!==view&&[v,view].includes('model')){zoom=1;dx=dy=0}
  view=v;compare=false;riskView=false;$('risk').classList.remove('active');$('risk').setAttribute('aria-pressed','false');
  art.hidden=v==='model';modelWrap.style.display=v==='model'?'block':'none';
+ $('workspace').classList.toggle('modelView',v==='model');
+ $('slicePanel').hidden=v!=='model';$('pixel').hidden=true;
  for(const b of all('[data-view]')){
   const chosen=b.dataset.view===v;b.classList.toggle('active',chosen);b.setAttribute('aria-pressed',chosen)
  }
@@ -2402,6 +2564,181 @@ function setupRepair(){
  };
 }
 
+// Locate open ends of narrow bright strokes. Thin a copy only, retaining
+// the original footprint for the printable ramp. Closed contours have no tips.
+function brightTips(){
+ const base=state.base*100,[k,,w]=state.ends;
+ const levels=plane(),bright=plane(),skeleton=plane();
+ const cutoff=Math.max(k+4,w-Math.round((w-k)*.17));
+ for(let i=0;i<area;i++){
+  levels[i]=Math.round((zmap[i]-base)/80);
+  if(!seg[i]&&levels[i]>=cutoff)bright[i]=skeleton[i]=1;
+ }
+ const offsets=[-N,1-N,1,N+1,N,N-1,-1,-1-N];
+ // Zhang-Suen thinning. Wide interiors are left intact.
+ const erase=new Uint32Array(area);
+ for(let step=0;step<18;step++){
+  let changed=0;
+  for(let pass=0;pass<2;pass++){
+   let num=0;
+   for(let i=N+1;i<area-N-1;i++){
+    if(!skeleton[i]||i%N===0||i%N===N-1)continue;
+    const a=skeleton[i-N],b=skeleton[i-N+1],c=skeleton[i+1],d=skeleton[i+N+1],
+          e=skeleton[i+N],f=skeleton[i+N-1],g=skeleton[i-1],h=skeleton[i-N-1];
+    if(pass?(a*c*g||a*e*g):(a*c*e||c*e*g))continue;
+    const n=a+b+c+d+e+f+g+h;
+    if(n<2||n>6)continue;
+    if((a<b)+(b<c)+(c<d)+(d<e)+(e<f)+(f<g)+(g<h)+(h<a)===1)erase[num++]=i;
+   }
+   for(let j=0;j<num;j++)skeleton[erase[j]]=0;
+   changed+=num;
+  }
+  if(!changed)break;
+ }
+ const tips=[],mm=60/(N-1);
+ const index=(x,y)=>x<0||y<0||x>=N||y>=N?-1:y*N+x;
+ const canEdit=i=>bright[i]&&!locallyFixed(i)&&!hiddenPixel(i)&&regionIds[i]===activeRegion;
+ function oneNext(i,prev){
+  let next=0;
+  for(const d of offsets)if(i+d!==prev&&skeleton[i+d]){
+   if(next)return 0;
+   next=i+d;
+  }
+  return next;
+ }
+ for(let i=0;i<area;i++){
+  if(!skeleton[i]||!canEdit(i))continue;
+  const x=i%N,y=(i/N)|0;
+  if(Math.min(x,y,N-1-x,N-1-y)<5)continue;
+  let prev=0,j=i,span=0;
+  // Follow the stroke until the first junction, turn or protected pixel.
+  for(let count=0;count<40;count++){
+   const next=oneNext(j,prev);
+   if(!next||!canEdit(next)||Math.abs(next%N-j%N)>1)break;
+   prev=j;j=next;
+   span=Math.hypot(j%N-x,Math.floor(j/N)-y);
+   if(span>=22)break;
+  }
+  if(span<6)continue;
+  const dx=(j%N-x)/span,dy=(Math.floor(j/N)-y)/span;
+  const at=(d,s)=>index(Math.round(x+d*dx-s*dy),Math.round(y+d*dy+s*dx));
+  let nose=0;
+  while(nose<12&&bright[at(-nose-1,0)])nose++;
+  if(nose>=11)continue;
+  let radius=0,floor=k+2,valid=true;
+  for(const d of [0,Math.min(5,span*.5),Math.min(10,span*.85)]){
+   if(!canEdit(at(d,0))){valid=false;break}
+   for(const sign of [-1,1]){
+    let r=1;
+    while(r<13&&bright[at(d,r*sign)])r++;
+    if(r>=13){valid=false;break}
+    radius=Math.max(radius,r);
+    let low=w;
+    for(let s=r;s<=r+3;s++){
+     const p=at(d,s*sign);
+     if(p>=0&&!seg[p])low=Math.min(low,levels[p]);
+    }
+    floor=Math.max(floor,low+1);
+   }
+  }
+  if(!valid||floor>levels[i]-3||radius>10)continue;
+  // Assign each cross section only up to the first break in the stroke.
+  const patch=new Map();
+  for(let d=-nose;d<=span;d+=.5){
+   if(!canEdit(at(d,0)))break;
+   for(const sign of [-1,1]){
+    for(let s=0;s<=Math.min(12,radius+2);s+=.5){
+     const p=at(d,s*sign);
+     if(!canEdit(p)||Math.abs(p%N-x)>45)break;
+     const dist=(p%N-x)*dx+(Math.floor(p/N)-y)*dy+nose;
+     patch.set(p,Math.max(0,dist));
+    }
+   }
+  }
+  if(patch.size<12)continue;
+  const limit=span+nose;
+  const long=limit>=17&&limit>=radius*3;
+  tips.push({x:x-nose*dx,y:y-nose*dy,limit,floor,patch,long,enabled:long});
+ }
+ return {tips,levels,mm};
+}
+function setupTaper(){
+ $('taperOpen').onclick=()=>{
+  closeTone();flush();
+  if(currentRegion()?.locked){toast('请先解锁当前区域');return}
+  if(currentRegion()?.part==='solid'){toast('线尾渐变适用于人物亮线，请切到人物色盘');return}
+  const {tips,levels,mm}=brightTips(),base=state.base*100;
+  dialog('线尾渐变','<div id="tipLayout"><canvas id="tipMap" width="1024" height="1024" aria-label="点击线尾切换选择"></canvas>'+
+   '<div id="tipSide"><div class="row"><strong id="tipScope"></strong><button id="tipLong" class="tint">只选长线</button><button id="tipAll">全选</button><button id="tipNone">清空</button></div>'+
+   '<div id="tipCrops"><div><canvas width="240" height="180"></canvas>原始</div><div><canvas width="240" height="180"></canvas>渐变后</div></div>'+
+   '<label for="tipLength" class="row">渐变长度 <output id="tipLengthText"></output></label><input id="tipLength" type="range" min="0.3" max="1.5" step="0.1" value="0.8">'+
+   '<label class="row"><input id="tipMarks" type="checkbox" checked> 标出识别到的线尾</label>'+
+   '<div id="tipStats" role="status"></div><p>默认只选长线。点击圆点切换，青色为已选。短线自动缩短过渡，保留纯色和已固定的层。应用后可撤销。</p>'+
+   '<div class="row tipActions"><button class="outline" id="tipCancel">取消</button><button class="primary" id="tipApply">应用渐变</button></div></div></div>');
+  $('dialog').className='tipWindow';
+  $('tipScope').textContent=currentRegion()?.name||'人物';
+  const map=$('tipMap'),ctx=map.getContext('2d'),range=$('tipLength');
+  const before=document.createElement('canvas'),after=document.createElement('canvas');
+  before.width=before.height=after.width=after.height=N;
+  const img=new ImageData(N,N),next=zmap.slice();
+  paintBuffer(img.data,zmap);before.getContext('2d').putImageData(img,0,0);
+  let focus=tips.slice().sort((a,b)=>Number(b.long)-Number(a.long)||b.patch.size-a.patch.size)[0],result;
+  function draw(){
+   ctx.drawImage(after,0,0);
+   if($('tipMarks').checked)for(const t of tips){
+    ctx.globalAlpha=t.enabled||t===focus?1:.48;
+    ctx.beginPath();ctx.arc(t.x,t.y,t===focus?14:t.enabled?9:6,0,Math.PI*2);
+    ctx.strokeStyle='#152537';ctx.lineWidth=6;ctx.stroke();
+    ctx.strokeStyle=t.enabled?'#24efc7':'#bcc1c6';ctx.lineWidth=3;ctx.stroke();
+    if(t.enabled){ctx.fillStyle='#0da98766';ctx.fill()}
+    ctx.globalAlpha=1;
+   }
+   const x=clamp((focus?.x??512)-40,0,N-80),y=clamp((focus?.y??512)-30,0,N-60);
+   all('#tipCrops canvas').forEach((c,i)=>{
+    const context=c.getContext('2d');context.imageSmoothingEnabled=false;
+    context.drawImage(i?after:before,x,y,80,60,0,0,240,180);
+   });
+  }
+  function preview(){
+   slider(range);$('tipLengthText').textContent=(+range.value).toFixed(1)+' mm';
+   next.set(zmap);result=state.local?.slice()||plane();
+   let changes=0;
+   for(const t of tips)if(t.enabled){
+    const length=Math.min(t.limit,+range.value/mm);
+    for(const [p,d] of t.patch){
+     if(d>=length||levels[p]<=t.floor)continue;
+     const l=Math.round(t.floor+(levels[p]-t.floor)*d/length);
+     if(l>=levels[p]||base+80*l>=next[p])continue;
+     if(next[p]===zmap[p])changes++;
+     result[p]=l;next[p]=base+80*l;
+    }
+   }
+   $('tipStats').textContent=tips.length?'已选 '+tips.filter(t=>t.enabled).length+' / '+tips.length+' 处 · 改动 '+changes.toLocaleString()+' 像素':'当前区域没有可渐变的亮线末端';
+   $('tipApply').disabled=!changes;
+   paintBuffer(img.data,next);after.getContext('2d').putImageData(img,0,0);draw();
+  }
+  function nearest(e){
+   const b=map.getBoundingClientRect(),x=(e.clientX-b.left)*N/b.width,y=(e.clientY-b.top)*N/b.height;
+   let best=16*N/b.width,hit;
+   for(const t of tips){const d=Math.hypot(t.x-x,t.y-y);if(d<best){best=d;hit=t}}
+   return hit;
+  }
+  map.onpointermove=e=>{const t=nearest(e);if(t&&t!==focus){focus=t;draw()}};
+  map.onclick=e=>{const t=nearest(e);if(t){focus=t;t.enabled=!t.enabled;preview()}};
+  range.oninput=preview;$('tipMarks').onchange=draw;
+  $('tipLong').onclick=()=>{tips.forEach(t=>t.enabled=t.long);preview()};
+  $('tipAll').onclick=()=>{tips.forEach(t=>t.enabled=true);preview()};
+  $('tipNone').onclick=()=>{tips.forEach(t=>t.enabled=false);preview()};
+  $('tipCancel').onclick=closeDialog;
+  $('tipApply').onclick=()=>{
+   save();state.local=result;closeDialog();
+   if(view==='model')slices.reset();else setView('flat');
+   setTool('inspect');render();toast('已写入局部层，可用 Ctrl+Z 撤销');
+  };
+  preview();
+ };
+}
+
 // Store structured clones, keeping raster data in the local browser only.
 // Every import gets a distinct key, even if the filenames match.
 let draftDB=null,draftKey='',draftDirty=false,draftTimer=0,draftVersion=0;
@@ -2508,7 +2845,7 @@ async function setupDrafts(){
 
 let originalSettings;
 function loadArtwork(pix,title,isDemo,settings=null,key=null){
- closeTone();writeDraft();
+ closeTone();writeDraft();slices.reset();
  draftKey=key||crypto.randomUUID();draftDirty=false;
  demo=isDemo;analyze(pix);state=fresh();selected=0;part='person';activeRegion=0;grid=false;
  if(!demo){
@@ -2598,7 +2935,7 @@ function setupApp(){
  });
 }
 async function start(){
- icons();setupMask();setupLayers();setupCurve();setupStage();setupRegions();setupSmart();setupRepair();setupMerge();setupApp();
+ icons();setupMask();setupLayers();setupCurve();setupStage();setupRegions();setupSmart();setupRepair();setupMerge();setupTaper();slices.setup();setupApp();
  const [pix,ref]=await Promise.all([unpack(DATA.pixels),unpack(DATA.reference)]);
  demoPixels=new Uint8Array(pix);refZ=new Uint16Array(ref);paintBuffer(refOut.data,refZ,true);
  loadArtwork(demoPixels,'黑死牟',true);await setupDrafts();flush();$('busy').hidden=true;

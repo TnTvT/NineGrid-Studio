@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NineGrid Studio V0.4 · 浮雕编辑器</title>
+<title>NineGrid Studio V0.5 · 浮雕编辑器</title>
 <meta name="description" content="NineGrid Studio 让你在浏览器中分色、调节耗材层数与曲线，预览并导出四色浮雕 3MF。图片在本机处理。">
 <link rel="icon" href="data:,">
 <style>/*styles*/</style>
@@ -45,6 +45,25 @@
       <div id="measureY" class="measure"><span>60 mm</span></div>
     </div>
     <div id="brushCursor" hidden></div>
+  </div>
+  <div id="slicePanel" class="float" role="group" aria-label="逐层预览" hidden>
+    <div class="row sliceHead">
+      <strong id="sliceNumber"></strong><span id="sliceZ"></span>
+      <div id="sliceStock"><i class="swatch" id="sliceChip"></i><span id="sliceLabel"></span></div>
+      <div class="miniTabs" id="sliceTabs">
+        <button id="sliceStack" aria-pressed="true">累积</button><button id="sliceOnly" aria-pressed="false">单层</button>
+      </div>
+    </div>
+    <div class="row sliceRail">
+      <button id="slicePrev" title="上一层" data-i="Minus"></button>
+      <input type="range" min="1" max="29" step="1" value="29" id="sliceRange" aria-label="预览到第几层">
+      <button id="sliceNext" title="下一层" data-i="Plus"></button>
+    </div>
+    <div class="row sliceFoot">
+      <span id="sliceStats"></span>
+      <button id="sliceHelp" title="查看层高与预览说明">按模型估算 <i data-i="CircleHelp"></i></button>
+      <button id="sliceFull" class="tint">看完整模型</button>
+    </div>
   </div>
   <div id="tonePin" hidden></div>
   <div id="toneBar" class="float" role="group" aria-label="点击调色" hidden>
@@ -167,6 +186,7 @@
   <section>
     <div class="sectionHead">
       <h2><button class="fold" aria-expanded="true"><i data-i="Layers3"></i>耗材分层</button></h2>
+      <button id="taperOpen" class="tint" title="让人物亮线的末端逐层收尖"><i data-i="Layers"></i>线尾渐变</button>
       <button id="restoreLayers" class="smallText" title="恢复默认配方"><i data-i="RotateCcw"></i>重置</button>
     </div>
     <div class="controls" id="materialControls">

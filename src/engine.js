@@ -128,6 +128,7 @@ function calculate(){
   if(l===k+1)grayRisk++;
   if(demo&&Math.floor((refZ[i]-1200+40)/80)===l)matching++;
  }
+ if(view==='model')slices.sync(highest);
  $('risk').querySelector('span').textContent='单层灰 '+(grayRisk/area*100).toFixed(2)+'%';
  $('dims').textContent='60 × 60 × '+(highest/1000).toFixed(highest%10?3:2)+' mm';
  $('count').textContent='共 '+(state.base-1+Math.round((highest-base)/80))+' 层';

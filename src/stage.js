@@ -5,11 +5,11 @@ function layout(){
  const space=w<400?105:small?125:185;
  const fit=Math.max(120,Math.min(w-space,h-(small?152:h<710?184:206)));
  displaySize=Math.round(fit);
- const shift=small?15:0;
+ const shift=view==='model'?0:small?15:0;
  for(const el of [art,modelWrap]){
   const dim=(el===art?1:1.33)*displaySize*zoom;
   el.style.width=el.style.height=dim+'px';
-  el.style.transform='translate(-50%,-50%) translate('+(dx+shift)+'px,'+(dy-6)+'px)';
+  el.style.transform='translate(-50%,-50%) translate('+(dx+shift)+'px,'+(dy-(view==='model'?42:6))+'px)';
  }
  $('scale').textContent=Math.round(zoom*100)+'%';
  $('measureX').hidden=$('measureY').hidden=zoom>1.05||compare;
@@ -37,6 +37,8 @@ function setView(v){
  if(v!==view&&[v,view].includes('model')){zoom=1;dx=dy=0}
  view=v;compare=false;riskView=false;$('risk').classList.remove('active');$('risk').setAttribute('aria-pressed','false');
  art.hidden=v==='model';modelWrap.style.display=v==='model'?'block':'none';
+ $('workspace').classList.toggle('modelView',v==='model');
+ $('slicePanel').hidden=v!=='model';$('pixel').hidden=true;
  for(const b of all('[data-view]')){
   const chosen=b.dataset.view===v;b.classList.toggle('active',chosen);b.setAttribute('aria-pressed',chosen)
  }
