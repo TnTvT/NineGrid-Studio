@@ -4,12 +4,13 @@ function layout(){
  const w=vp.clientWidth,h=vp.clientHeight,small=w<520;
  const space=w<400?105:small?125:185;
  const fit=Math.max(120,Math.min(w-space,h-(small?152:h<710?184:206)));
- displaySize=Math.round(fit);
+ displaySize=Math.round(view==='model'&&paths.active?Math.max(95,Math.min(w-90,h-($('slicePanel').offsetHeight+100))):fit);
  const shift=view==='model'?0:small?15:0;
  for(const el of [art,modelWrap]){
-  const dim=(el===art?1:1.33)*displaySize*zoom;
+  const dim=(el===art||paths.active?1:1.33)*displaySize*zoom;
   el.style.width=el.style.height=dim+'px';
-  el.style.transform='translate(-50%,-50%) translate('+(dx+shift)+'px,'+(dy-(view==='model'?42:6))+'px)';
+  const lift=view==='model'?(paths.active?$('slicePanel').offsetHeight/2-20:42):6;
+  el.style.transform='translate(-50%,-50%) translate('+(dx+shift)+'px,'+(dy-lift)+'px)';
  }
  $('scale').textContent=Math.round(zoom*100)+'%';
  $('measureX').hidden=$('measureY').hidden=zoom>1.05||compare;
@@ -31,6 +32,7 @@ function comparison(){
  $('leftTag').textContent=demo?'优化原版':'原图';layout();
 }
 function setView(v){
+ if(v!=='model'&&paths.active)slices.leavePaths();
  closeTone();
  endMaskPreview();
  $('maskLegend').hidden=v!=='mask';
@@ -44,6 +46,7 @@ function setView(v){
  }
  if(v==='model'||v==='original')tool='inspect';
  comparison();toolStyle();render();
+ if(v==='model')flush();
 }
 function toolStyle(){
  stopRegionPick();
@@ -105,7 +108,8 @@ function setupStage(){
  $('scale').onclick=$('fit').onclick=fitView;
  vp.addEventListener('wheel',e=>{
   e.preventDefault();const b=vp.getBoundingClientRect();
-  zoomBy(Math.exp(-e.deltaY*.0015),e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)
+  const lift=paths.active?$('slicePanel').offsetHeight/2-20:0;
+  zoomBy(Math.exp(-e.deltaY*.0015),e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2+lift)
  },{passive:false});
  vp.onpointerdown=e=>{
   if(gesture||e.button>1)return;
@@ -114,7 +118,7 @@ function setupStage(){
   let mode=tool;
   if(e.target.closest('#split'))mode='split';
   else if(tool==='pan'||e.button===1||e.shiftKey)mode='pan';
-  else if(view==='model')mode='rotate';
+  else if(view==='model')mode=paths.active?'pan':'rotate';
   else if(!onArt)mode='pan';
   else if(tool==='pick'){
    const i=y*N+x;
@@ -161,7 +165,7 @@ function setupStage(){
  vp.onlostpointercapture=()=>gesture=null;
  vp.onpointerleave=()=>{$('pixel').hidden=$('brushCursor').hidden=true};
  $('model').onkeydown=e=>{
-  if(e.key.startsWith('Arrow')){
+  if(!paths.active&&e.key.startsWith('Arrow')){
    e.preventDefault();relief.rotate(10*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),10*((e.key==='ArrowDown')-(e.key==='ArrowUp')));
   }
  };

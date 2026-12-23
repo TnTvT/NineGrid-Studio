@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NineGrid Studio V0.5 · 浮雕编辑器</title>
+<title>NineGrid Studio V0.6 · 浮雕编辑器</title>
 <meta name="description" content="NineGrid Studio 让你在浏览器中分色、调节耗材层数与曲线，预览并导出四色浮雕 3MF。图片在本机处理。">
 <link rel="icon" href="data:,">
 <style>:root{--ink:#202a30;--muted:#62707b;--b:#dce3e6;--light:#f3f6f7;--teal:#087f69;--soft:#e3f5ef;--w:clamp(342px,26vw,395px);--pad:22px;--shadow:0 2px 5px #1d383e0a,0 4px 16px #23373e06}
@@ -410,6 +410,35 @@ aside section{padding-block:8px 10px}.controls{margin-top:6px;gap:6px}#segContro
  #sliceStock{gap:4px}
 }
 @media(max-width:360px){#sliceChip{display:none}#slicePanel{font-size:11px}#sliceZ{font-size:10px}}
+.pathView #model{filter:none;box-shadow:0 0 0 1px #26363e25,0 4px 18px #1625311a}
+#pathControls{border-block:1px solid var(--b);margin:5px 0;padding:6px 0}
+#pathControls .row+.row{margin-top:5px}
+#pathControls label{display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer}
+#pathControls input[type=checkbox]{margin:0;accent-color:var(--teal)}
+#pathControls button{flex:none;white-space:nowrap}
+#pathSeek{flex:1;touch-action:none}
+#pathSeek::-moz-range-track{height:5px;background:var(--rail)}
+body:has(.pathView) #toast{bottom:auto;top:138px}
+#pathPct{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+#pathSource{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pathWidth{flex:none;width:78px;height:26px;padding:0 4px}
+#pathLegend{margin-top:5px;text-align:center;color:var(--muted)}
+#pathLegend b:first-child{color:#007c94}
+#pathLegend b:nth-child(2){color:#c02151}
+@media(max-width:1300px){
+ .modelView.pathView #zoomBar{bottom:237px;left:5px;flex-direction:column}
+}
+@media(max-width:760px){
+ .modelView.pathView #zoomBar{bottom:207px}
+ #slicePanel #pathControls .row{gap:5px}
+ #pathControls{font-size:11px;padding:4px 0;margin:3px 0}
+ #pathWidth{width:72px}
+}
+@media(max-width:410px){
+ #sliceLabel{display:none}
+ #slicePanel .sliceHead{gap:4px}
+ #slicePanel #sliceTabs button{padding:0 4px}
+}
 #dialog.tipWindow{width:min(924px,96vw)}
 #tipLayout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:20px;align-items:center}
 #tipMap{display:block;width:min(100%,68vh);cursor:crosshair;border-radius:7px;margin:auto}
@@ -482,6 +511,7 @@ aside section{padding-block:8px 10px}.controls{margin-top:6px;gap:6px}#segContro
       <div id="sliceStock"><i class="swatch" id="sliceChip"></i><span id="sliceLabel"></span></div>
       <div class="miniTabs" id="sliceTabs">
         <button id="sliceStack" aria-pressed="true">累积</button><button id="sliceOnly" aria-pressed="false">单层</button>
+        <button id="slicePaths" aria-pressed="false">走线</button>
       </div>
     </div>
     <div class="row sliceRail">
@@ -489,9 +519,28 @@ aside section{padding-block:8px 10px}.controls{margin-top:6px;gap:6px}#segContro
       <input type="range" min="1" max="29" step="1" value="29" id="sliceRange" aria-label="预览到第几层">
       <button id="sliceNext" title="下一层" data-i="Plus"></button>
     </div>
+    <div id="pathControls" hidden>
+      <div class="row">
+        <button id="pathPlay" class="tint">播放</button>
+        <input id="pathSeek" type="range" min="0" max="1000" value="1000" aria-label="本层走线进度">
+        <output id="pathPct" for="pathSeek">100%</output>
+        <label><input type="checkbox" id="pathTravel">空移</label>
+      </div>
+      <div class="row">
+        <span id="pathSource"></span>
+        <select id="pathWidth" aria-label="模拟挤出线宽" title="模拟挤出线宽（毫米）">
+          <option value=".32">0.32 mm</option><option value=".40">0.40 mm</option><option value=".42" selected>0.42 mm</option><option value=".48">0.48 mm</option><option value=".50">0.50 mm</option>
+        </select>
+        <button id="pathClear" hidden>回到模拟</button>
+        <label title="将整层挤出与当前工程同一层对照"><input type="checkbox" id="pathDiff">查缝隙</label>
+        <button id="pathLoad" class="outline">导入切片</button>
+        <input id="pathFile" type="file" accept=".gcode,.3mf" hidden>
+      </div>
+      <div id="pathLegend" hidden><b>未覆盖</b> · <b>超出轮廓</b>　与当前工程整层对照</div>
+    </div>
     <div class="row sliceFoot">
       <span id="sliceStats"></span>
-      <button id="sliceHelp" title="查看层高与预览说明">按模型估算 <i data-i="CircleHelp"></i></button>
+      <button id="sliceHelp" title="查看层高与预览说明"><span id="sliceHelpText">按模型估算</span><i data-i="CircleHelp"></i></button>
       <button id="sliceFull" class="tint">看完整模型</button>
     </div>
   </div>
@@ -547,7 +596,7 @@ aside section{padding-block:8px 10px}.controls{margin-top:6px;gap:6px}#segContro
   </div>
   <div id="info" class="readout"><i class="led"></i>实时预览</div>
   <div id="pixel" class="readout" hidden></div>
-  <div id="drop" hidden>拖放图片到此处</div>
+  <div id="drop" hidden>拖放图片、工程或切片到此处</div>
   <div id="busy" role="status">正在载入黑死牟…</div>
 </section>
 <aside aria-label="调节面板">
@@ -892,6 +941,426 @@ function render(mask=false){
 }
 function flush(){if(frame){cancelAnimationFrame(frame);drawPreview()}}
 
+// This reader runs in a disposable worker. Only numeric motion data leaves it.
+// No commands from the input are executed or forwarded to a printer.
+function toolpathReader(){
+ const limit=48*1024*1024;
+ const fail=msg=>{throw Error(msg)};
+ async function read(file){
+  if(file.size>160*1024*1024)fail('切片文件超过 160 MB');
+  if(!/\.3mf$/i.test(file.name)){
+   if(file.size>limit)fail('G-code 超过 48 MB');
+   return file.text();
+  }
+  // Consult the central directory so entries using data descriptors also work.
+  const tail=new DataView(await file.slice(-65557).arrayBuffer());
+  let end=tail.byteLength-22;
+  while(end>=0&&tail.getUint32(end,true)!==0x06054b50)end--;
+  if(end<0)fail('无法识别 3MF 压缩包');
+  const offset=tail.getUint32(end+16,true),size=tail.getUint32(end+12,true);
+  if(size>4*1024*1024||offset+size>file.size)fail('不支持此 3MF 目录');
+  const dir=new DataView(await file.slice(offset,offset+size).arrayBuffer());
+  const plates=[];
+  for(let at=0;at<size;){
+   if(dir.getUint32(at,true)!==0x02014b50)fail('3MF 目录损坏');
+   const u16=i=>dir.getUint16(at+i,true),u32=i=>dir.getUint32(at+i,true);
+   const name=new TextDecoder().decode(new Uint8Array(dir.buffer,at+46,u16(28)));
+   if(/^(?:Metadata\/)?plate_\d+\.gcode$/i.test(name))plates.push({method:u16(10),length:u32(20),bytes:u32(24),pos:u32(42)});
+   at+=46+u16(28)+u16(30)+u16(32);
+  }
+  if(!plates.length)fail('这个 3MF 没有走线。请在 Bambu Studio 切片后导出单盘切片文件');
+  if(plates.length>1)fail('请在 Bambu Studio 中单独导出需要查看的打印盘');
+  const {method,length,bytes,pos}=plates[0];
+  const local=new DataView(await file.slice(pos,pos+30).arrayBuffer());
+  if(local.getUint32(0,true)!==0x04034b50||![0,8].includes(method))fail('不支持此压缩方式');
+  const start=pos+30+local.getUint16(26,true)+local.getUint16(28,true);
+  if(bytes>limit||start+length>file.size)fail('G-code 太大或文件不完整');
+  let stream=file.slice(start,start+length).stream();
+  if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'));
+  const chunks=[],reader=stream.getReader();
+  let count=0;
+  for(;;){
+   const {value,done}=await reader.read();if(done)break;
+   count+=value.length;if(count>bytes)fail('解压数据超出声明长度');
+   chunks.push(value);
+  }
+  if(count!==bytes)fail('切片数据不完整');
+  return new Blob(chunks).text();
+ }
+ function parse(text){
+  const colors=(/^; filament_colour\s*=\s*(.*)$/mi.exec(text)?.[1]||'').split(';').map(s=>/^#[\da-f]{6}$/i.test(s.trim())?s.trim().toUpperCase():null);
+  const settings=key=>Number(new RegExp('^; '+key+'\\s*=\\s*([\\d.]+)','mi').exec(text)?.[1]);
+  const fallback=settings('line_width')||settings('nozzle_diameter')||.42;
+  const frames=[],objects=new Set();
+  let frame,parts=[],x=0,y=0,e=0,relative=false,relativeE=true,tool=0,extruding=false;
+  let width=fallback,feature=false,object=false,started=false,segments=0,arcs=0,explicit=false;
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  function finish(){
+   if(!frame)return;
+   if(!parts.length)fail('此层没有可识别的模型路径，请使用单个九宫格模型的 Bambu 切片');
+   frame.data=new Float32Array(parts);parts=[];frames.push(frame);
+  }
+  function add(a,b,c,d,w){
+   if(![a,b,c,d,w].every(Number.isFinite)||Math.max(Math.abs(a),Math.abs(b),Math.abs(c),Math.abs(d))>1e4)fail('无效坐标');
+   if(a===c&&b===d)return;
+   if(++segments>1200000)fail('走线过多，请单独切片一件模型');
+   if(w){
+    if(w<.01||w>3)fail('异常挤出线宽');
+    if(frame.tool!==undefined&&frame.tool!==tool)fail('暂不支持同一层多种耗材');
+    frame.tool=tool;
+    if(frames.length===0){
+     xmin=Math.min(xmin,a,c);xmax=Math.max(xmax,a,c);
+     ymin=Math.min(ymin,b,d);ymax=Math.max(ymax,b,d);
+    }
+   }
+   parts.push(a,b,c,d,w);
+  }
+  // A Bambu file has one Z_HEIGHT record per actual layer. Ignore the
+  // purge tower, machine macros, retracts and wipe moves outside the object.
+  for(let i=0;i<text.length;){
+   let end=text.indexOf('\n',i);if(end<0)end=text.length;
+   const line=text.slice(i,end).trim();i=end+1;
+   if(!line)continue;
+   if(line.startsWith(';')){
+    if(line.startsWith('; MACHINE_END_GCODE_START'))break;
+    if(line.startsWith('; Z_HEIGHT:')){
+     finish();
+     const z=Number(line.slice(11));
+     if(!(z>0&&z<100)||frames.length>=256||(frames.length&&z<=frames.at(-1).z))fail('不支持此层高顺序');
+     frame={z};started=feature=object=false;width=fallback;
+    }else if(line.startsWith('; OBJECT_ID:')){
+     objects.add(line.slice(12).trim());object=true;feature=started=false;
+     if(objects.size>1)fail('请选择只有一个模型的切片文件');
+    }else if(line.startsWith('; FEATURE:')){
+     feature=!/Prime tower|Custom|Skirt|Brim|Support/i.test(line);
+     if(!feature)started=false;
+    }else if(line.startsWith('; LINE_WIDTH:')){
+     width=Number(line.slice(13));explicit=true;
+    }else if(line==='; CHANGE_LAYER'||line==='; WIPE_TOWER_START'){object=feature=started=false}
+    continue;
+   }
+   const code=line.split(';',1)[0].trim(),cmd=code.split(/\s+/,1)[0];
+   if(/^T\d+$/.test(cmd)){const n=+cmd.slice(1);if(n<64)tool=n;continue}
+   if(cmd==='M82'||cmd==='M83'){relativeE=cmd==='M83';continue}
+   if(cmd==='G90'||cmd==='G91'){relative=cmd==='G91';continue}
+   if(!['G0','G1','G2','G3','G92'].includes(cmd))continue;
+   const args={};
+   for(const m of code.matchAll(/([XYEIJR])\s*(-?(?:\d+(?:\.\d*)?|\.\d+))/g))args[m[1]]=Number(m[2]);
+   if(cmd==='G92'){x=args.X??x;y=args.Y??y;e=args.E??e;continue}
+   const X=args.X===undefined?x:args.X+(relative?x:0),Y=args.Y===undefined?y:args.Y+(relative?y:0);
+   const delta=args.E===undefined?0:args.E-(relativeE?0:e);
+   e+=delta;extruding=delta>0;
+   const arc=cmd==='G2'||cmd==='G3';
+   if(frame&&object&&feature&&(started||extruding)&&(X!==x||Y!==y||arc)){
+    const w=extruding?width:0;
+    if(arc&&(args.I!==undefined||args.J!==undefined)){
+     const cx=x+(args.I||0),cy=y+(args.J||0),r=Math.hypot(x-cx,y-cy);
+     const start=Math.atan2(y-cy,x-cx),tau=Math.PI*2;
+     let span=(Math.atan2(Y-cy,X-cx)-start+tau)%tau;
+     if(cmd==='G2')span-=tau;else if(!span)span=tau;
+     const steps=Math.max(2,Math.ceil(Math.abs(span)*Math.sqrt(r/.032)));
+     if(steps>8192)fail('圆弧半径异常');
+     for(let s=1;s<=steps;s++){
+      const angle=start+span*s/steps;
+      const a=s===steps?X:cx+r*Math.cos(angle),b=s===steps?Y:cy+r*Math.sin(angle);
+      add(x,y,a,b,w);x=a;y=b;
+     }
+     arcs++;
+    }else if(arc&&extruding)fail('仅支持带 I/J 圆心的挤出圆弧');
+    else add(x,y,X,Y,w);
+    if(extruding)started=true;
+   }
+   x=X;y=Y;
+  }
+  finish();
+  if(!frames.length||!objects.size)fail('需要含 Z_HEIGHT 和 OBJECT_ID 的 Bambu Studio 切片文件');
+  if(Math.abs(xmax-xmin-60)>2||Math.abs(ymax-ymin-60)>2)fail('请使用单件 60 × 60 mm 的九宫格切片');
+  const left=(xmin+xmax)/2-30,top=(ymin+ymax)/2+30;
+  for(const f of frames){
+   const a=f.data;
+   if(f.tool===undefined)fail('缺少挤出数据');
+   f.color=colors[f.tool]||'#79D8C4';
+   for(let i=0;i<a.length;i+=5){
+    a[i]-=left;a[i+1]=top-a[i+1];a[i+2]-=left;a[i+3]=top-a[i+3];
+    if(a[i+4]&&[a[i],a[i+1],a[i+2],a[i+3]].some(v=>v< -1||v>61))fail('走线超出单个模型范围');
+   }
+  }
+  return {frames,arcs,segments,explicit};
+ }
+ onmessage=async e=>{
+  try{
+   const result=parse(await read(e.data));
+   postMessage(result,result.frames.map(f=>f.data.buffer));
+  }catch(error){postMessage({error:error.message})}
+ };
+}
+
+// Approximate a 60 mm slice from its mask. Distances are in sample pitches.
+// Extract inset contours using marching squares, then fill diagonally.
+function estimatePaths(levels,layer,width){
+ const stride=N+2,step=60/N,space=width/step;
+ const d=new Float32Array(stride*stride),diag=Math.SQRT2;
+ for(let y=1;y<=N;y++)for(let x=1,p=y*stride+1,i=(y-1)*N;x<=N;x++,p++,i++){
+  if(levels[i]>=layer)d[p]=Math.min(d[p-1]+1,d[p-stride]+1,d[p-stride-1]+diag,d[p-stride+1]+diag);
+ }
+ for(let y=N;y>=1;y--)for(let x=N,p=y*stride+N;x>=1;x--,p--){
+  if(d[p])d[p]=Math.min(d[p],d[p+1]+1,d[p+stride]+1,d[p+stride-1]+diag,d[p+stride+1]+diag);
+ }
+ const out=[];
+ let lastX,lastY;
+ function move(x,y,w=0){
+  if(lastX!==undefined&&(lastX!==x||lastY!==y))out.push(lastX,lastY,x,y,w);
+  lastX=x;lastY=y;
+ }
+ function contour(offset){
+  // Each crossing is keyed by a grid edge, not by a rounded coordinate.
+  const links=new Map();
+  function connect(a,b){
+   if(links.size>220000)throw Error('轮廓过多，请先合并细碎色块，或导入切片');
+   if(!links.has(a))links.set(a,[]);
+   if(!links.has(b))links.set(b,[]);
+   links.get(a).push(b);links.get(b).push(a);
+  }
+  for(let y=0;y<=N;y++)for(let x=0,i=y*stride;x<=N;x++,i++){
+   const a=d[i]>=offset,b=d[i+1]>=offset,c=d[i+stride+1]>=offset,f=d[i+stride]>=offset;
+   if(a===b&&b===c&&c===f)continue;
+   const t=i*2,r=t+3,s=t+2*stride,l=t+1;
+   if(a===c&&b===f){
+    if(a){connect(t,l);connect(s,r)}else{connect(t,r);connect(s,l)}
+   }else{
+    const list=[];
+    if(a!==b)list.push(t);if(b!==c)list.push(r);if(c!==f)list.push(s);if(f!==a)list.push(l);
+    connect(list[0],list[1]);
+   }
+  }
+  const seen=new Set();
+  for(const start of links.keys()){
+   if(seen.has(start))continue;
+   let key=start,prev=-1;
+   for(;;){
+    const p=key>>1,v=key&1;
+    const fract=(offset-d[p])/(d[p+(v?stride:1)]-d[p]);
+    move((p%stride-.5+(v?0:fract))*step,((p/stride|0)-.5+(v?fract:0))*step,prev<0?0:width);
+    if(seen.has(key))break;
+    seen.add(key);
+    const [a,b]=links.get(key);
+    const next=a===prev?b:a;
+    prev=key;key=next;
+   }
+  }
+ }
+ contour(.5+space*1.45);contour(.5+space*.5);
+ let reverse=false;
+ const inset=space*2.20+.5;
+ for(let intercept=-N;intercept<=N;intercept+=space*diag*.94){
+  const off=Math.round(intercept),left=Math.max(0,-off),right=Math.min(N,N-off);
+  let drawing=false,ax,ay,bx,by;
+  for(let i=left;i<=right;i++){
+   const x=reverse?right-1-(i-left):i,y=layer%2?x+off:N-1-x-off;
+   if(i===right||d[(y+1)*stride+x+1]<inset){
+    if(drawing&&(ax!==bx||ay!==by)){move(ax,ay);move(bx,by,width)}
+    drawing=false;continue;
+   }
+   bx=(x+.5)*step;by=(y+.5)*step;
+   if(!drawing){ax=bx;ay=by;drawing=true}
+  }
+  reverse=!reverse;
+ }
+ return new Float32Array(out);
+}
+
+// Each segment stores x0, y0, x1, y1, extrusion width (0 for travel), in mm.
+const paths=(()=>{
+ const seek=$('pathSeek'),diff=$('pathDiff'),travel=$('pathTravel'),width=$('pathWidth');
+ let active=false,recording=null,worker,url,playing=0,previous=0,progress=1;
+ let index=0,data,ink,edge,ends,drawn=0,overlay;
+ const surface=document.createElement('canvas'),size=1800;
+ surface.width=surface.height=size;
+ const pen=surface.getContext('2d');
+ pen.scale(size/60,size/60);
+ const frames=()=>active?recording?.frames:null;
+ function cancelLoad(){
+  worker?.terminate();worker=null;
+  if(url)URL.revokeObjectURL(url);url=null;
+  $('pathLoad').textContent='导入切片';
+ }
+ function load(file){
+  if(!file)return;
+  cancelLoad();pause();
+  $('pathLoad').textContent='读取中…';
+  const fail=message=>{cancelLoad();toast(message)};
+  try{
+   url=URL.createObjectURL(new Blob(['"use strict";('+toolpathReader.toString()+')()'],{type:'text/javascript'}));
+   worker=new Worker(url);
+   worker.onerror=()=>fail('读取失败，请用新版浏览器打开单盘切片');
+   worker.onmessage=e=>{
+    if(e.target!==worker)return;
+    const result=e.data;
+    if(result.error)return fail(result.error);
+    cancelLoad();setView('model');
+    recording={...result,name:file.name};diff.checked=false;
+    slices.showPaths();
+    toast('正在回放独立切片 · 修改工程后需重新切片');
+   };
+   worker.postMessage(file);
+  }catch(e){fail('无法读取切片 · '+e.message)}
+ }
+ function pause(){
+  if(playing)cancelAnimationFrame(playing);
+  playing=0;$('pathPlay').textContent='播放';
+ }
+ function invalidate(){index=0;overlay=null;pause()}
+ function setActive(value){
+  invalidate();active=value;
+  $('workspace').classList.toggle('pathView',active);
+  $('pathControls').hidden=!active;
+  $('model').setAttribute('aria-label',active?'走线俯视图，可拖动平移、滚轮缩放':'可旋转的三维浮雕');
+  $('export').disabled=!!frames();
+  $('export').title=frames()?'回到模型后可导出当前工程':'导出当前工程';
+  if(!value){data=ends=null;diff.checked=false}
+ }
+ function clear(){
+  drawn=0;pen.clearRect(0,0,60,60);
+ }
+ function layer(n,hex,aligned){
+  const f=frames()?.[n-1];
+  $('pathSource').textContent=f?'切片 · '+recording.name:'模拟线宽';
+  $('pathSource').title=f?recording.name+' · 独立回放，不随工程修改':'按当前模型估算，单位 mm';
+  $('pathClear').hidden=!f;width.hidden=!!f;
+  if(index!==n){
+   pause();clear();overlay=null;index=n;ink=hex;
+   edge='rgb('+RGB(hex).map(v=>Math.round(v*.64)).join(',')+')';
+   try{data=f?f.data:estimatePaths(slices.levels,n,+width.value)}
+   catch(e){toast(e.message);data=new Float32Array()}
+   ends=new Float64Array(data.length/5+1);
+   for(let i=0,j=0;i<data.length;i+=5,j++){
+    ends[j+1]=ends[j]+Math.hypot(data[i+2]-data[i],data[i+3]-data[i+1]);
+   }
+   progress=1;
+  }
+  let distance=0;
+  for(let j=0;j<ends.length-1;j++)if(data[j*5+4])distance+=ends[j+1]-ends[j];
+  $('sliceStats').textContent=distance?'挤出路径 '+Math.round(distance)+' mm':'无可铺设路径';
+  if(!aligned)diff.checked=false;
+  diff.disabled=!aligned;
+  diff.parentNode.title=aligned?'对照当前工程，请确认图案、朝向和层高一致':'与当前工程层高不同，无法对照';
+  controls();
+ }
+ function controls(){
+  $('pathLegend').hidden=!diff.checked;
+  seek.disabled=$('pathPlay').disabled=diff.checked||!data.length;
+  seek.value=Math.round(progress*1000);
+  seek.style.setProperty('--val',(progress*100)+'%');
+  $('pathPct').textContent=Math.floor(progress*100)+'%';
+  relief.update();
+ }
+ function tick(now){
+  progress=Math.min(1,progress+Math.min(100,now-previous)/18000);
+  previous=now;controls();
+  if(progress===1)pause();else playing=requestAnimationFrame(tick);
+ }
+ function setup(){
+  $('pathLoad').onclick=()=>$('pathFile').click();
+  $('pathFile').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+  $('pathClear').onclick=()=>{cancelLoad();recording=null;diff.checked=false;slices.showPaths()};
+  width.onchange=()=>slices.showPaths();
+  travel.onchange=()=>{clear();relief.update()};
+  diff.onchange=()=>{
+   pause();progress=1;
+   if(recording&&diff.checked)toast('请确认切片与当前工程为同一图案、同一朝向');
+   controls();layout();
+  };
+  seek.oninput=()=>{pause();progress=+seek.value/1000;controls()};
+  $('pathPlay').onclick=()=>{
+   if(playing)return pause();
+   if(progress>=1)progress=0;
+   previous=performance.now();playing=requestAnimationFrame(tick);
+   $('pathPlay').textContent='暂停';controls();
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ }
+ // Draw all edges before the core of each continuous extrusion so width
+ // changes don't leave artificial round seams in a single bead.
+ function stroke(ctx,start,end,mask=false){
+  ctx.lineCap=ctx.lineJoin='round';
+  function band(first,last,scale,color){
+   ctx.strokeStyle=color;
+   for(let i=first;i<last;){
+    const w=data[i+4];
+    ctx.beginPath();ctx.moveTo(data[i],data[i+1]);
+    do{
+     ctx.lineTo(data[i+2],data[i+3]);i+=5;
+    }while(i<last&&data[i+4]===w);
+    ctx.lineWidth=w?scale*w:.085;ctx.stroke();
+   }
+  }
+  for(let i=start*5;i<end*5;){
+   const first=i,printing=!!data[i+4];
+   do{i+=5}while(i<end*5&&!!data[i+4]===printing&&data[i]===data[i-3]&&data[i+1]===data[i-2]);
+   if(!printing){
+    if(mask||!travel.checked)continue;
+    ctx.setLineDash([.35,.22]);band(first,i,1,'#f59b37');ctx.setLineDash([]);
+   }else{
+    band(first,i,1,mask?'black':edge);
+    if(!mask){
+     band(first,i,.76,ink);band(first,i,.35,'#ffffff3b');
+    }
+   }
+  }
+ }
+ function compareMask(){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=N;
+  const ctx=canvas.getContext('2d');ctx.scale(N/60,N/60);
+  stroke(ctx,0,data.length/5,true);
+  const image=ctx.getImageData(0,0,N,N),a=image.data;
+  for(let i=0,k=0;i<area;i++,k+=4){
+   const target=slices.levels[i]>=index,filled=a[k+3]>=128;
+   if(target===filled){a[k+3]=0;continue}
+   a[k]=target?0:255;a[k+1]=target?216:66;a[k+2]=target?240:110;a[k+3]=255;
+  }
+  ctx.putImageData(image,0,0);return canvas;
+ }
+ function paint(ctx){
+  if(!index||!data)return;
+  const canvas=ctx.canvas;
+  if(canvas.width!==size)canvas.width=canvas.height=size;
+  const target=ends.at(-1)*progress,count=ends.length-1;
+  if(ends[drawn]>target||(progress===1&&drawn<count&&drawn>0))clear();
+  let end=drawn;
+  while(end<count&&ends[end+1]<=target)end++;
+  if(end>drawn)stroke(pen,drawn,end);
+  drawn=end;
+  ctx.save();ctx.scale(size/60,size/60);
+  const [r,g,b]=RGB(ink);
+  ctx.fillStyle=(r*.299+g*.587+b*.114)>150?'#344352':'#dbe3e8';
+  ctx.fillRect(0,0,60,60);
+  ctx.drawImage(surface,0,0,60,60);
+  if(diff.checked){
+   overlay??=compareMask();ctx.drawImage(overlay,0,0,60,60);
+  }else if(end<count){
+   const i=end*5,t=(target-ends[end])/(ends[end+1]-ends[end]);
+   const x=data[i]+t*(data[i+2]-data[i]),y=data[i+1]+t*(data[i+3]-data[i+1]),w=data[i+4];
+   if(w||travel.checked){
+    ctx.beginPath();ctx.moveTo(data[i],data[i+1]);ctx.lineTo(x,y);
+    ctx.lineWidth=w||.085;ctx.strokeStyle=w?ink:'#f59b37';ctx.stroke();
+   }
+   const radius=clamp(360/(displaySize*zoom),.22,1.6);
+   ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);
+   ctx.fillStyle='#ff811a';ctx.fill();
+   ctx.lineWidth=radius*.34;ctx.strokeStyle='#fff';ctx.stroke();
+   ctx.beginPath();ctx.arc(x,y,radius*.34,0,Math.PI*2);ctx.fillStyle='#412512';ctx.fill();
+  }
+  ctx.restore();
+ }
+ function help(){
+  dialog('喷嘴走线 · 俯视图','<p>上方选层，下方按本层路径长度播放。橙点标记喷嘴，橙色虚线表示空移。拖动画面平移，滚轮缩放。播放速度与打印时间无关。</p><p>模拟按选定线宽估计两道轮廓和交替斜向填充。很窄的线条可能消失，切片器的变线宽和补缝策略会改变结果。</p><p>在 Bambu Studio 对单个 60 mm 方板切片并导出单盘切片文件，导入 .gcode 或含 G-code 的 .3mf 可独立回放模型路径。每层限一种耗材，线宽优先读取切片注释。修改工程后需重新切片。</p><p>查缝隙按整层线宽和当前工程对照。请确认图案和方向一致。颜色标记包含网格误差，未模拟熔料流动、收缩或机器偏差。</p>');
+ }
+ return {setup,load,paint,layer,help,invalidate,setActive,
+  get active(){return active},get frames(){return frames()},
+  reset(){cancelLoad();recording=null;setActive(false)}
+ };
+})();
+
 // Print positions are absolute (including the backplate). The editing mesh
 // always stays at full height, even during export from a single-layer view.
 const slices=(()=>{
@@ -900,6 +1369,7 @@ const slices=(()=>{
  const zAt=n=>n<=baseLayers?(n+1)*100:state.base*100+(n-baseLayers)*80;
  const material=n=>codeOf(Math.max(0,n-baseLayers));
  function sync(highest){
+  paths.invalidate();
   const atTop=current===0||current===total;
   baseLayers=state.base-1;
   total=baseLayers+Math.round((highest-state.base*100)/80);
@@ -909,50 +1379,60 @@ const slices=(()=>{
    levels[i]=n;coverage[n]++;
   }
   for(let i=total-1;i>0;i--)coverage[i]+=coverage[i+1];
-  current=atTop?total:Math.min(total,current);
-  range.max=total;
-  const stops=[];
-  for(let n=1;n<=total;n++){
-   const color=palette(state.codes[material(n)]).hex;
-   stops.push(color+' '+(100*(n-1)/total)+'% '+(100*n/total)+'%');
-  }
-  range.style.setProperty('--rail','linear-gradient(90deg,'+stops.join(',')+')');
+  if(!paths.frames)current=atTop?total:Math.min(total,current);
   update();
  }
  function update(){
-  const stock=palette(state.codes[material(current)]),z=(zAt(current)/1000).toFixed(2);
+  const frames=paths.frames,count=frames?.length||total,f=frames?.[current-1];
+  range.max=count;
+  const stops=[];
+  for(let n=1;n<=count;n++){
+   const color=frames?frames[n-1].color:palette(state.codes[material(n)]).hex;
+   stops.push(color+' '+(100*(n-1)/count)+'% '+(100*n/count)+'%');
+  }
+  range.style.setProperty('--rail','linear-gradient(90deg,'+stops.join(',')+')');
+  const stock=f?{hex:f.color,name:DATA.colors.find(c=>c.hex.toUpperCase()===f.color)?.name||'T'+f.tool}:palette(state.codes[material(current)]);
+  const z=f?f.z.toFixed(Math.round(f.z*1000)%10?3:2):(zAt(current)/1000).toFixed(2);
   const pct=coverage[current]*100/area;
   range.value=current;
-  $('sliceNumber').textContent='第 '+current+' / '+total+' 层';
+  $('sliceNumber').textContent='第 '+current+' / '+count+' 层';
   $('sliceZ').textContent=z+' mm';
   $('sliceChip').style.background=stock.hex;
   const [r,g,b]=RGB(stock.hex);
   $('workspace').classList.toggle('lightSlice',only&&.299*r+.587*g+.114*b>160);
   $('sliceLabel').textContent=stock.name;
-  $('sliceStock').title=stock.series+' · '+stock.name+' '+stock.code;
-  const segment=current<=baseLayers?'背板':current<=baseLayers+state.ends[2]?'人物':'纯色';
+  $('sliceStock').title=f?'T'+f.tool+' · '+f.color:stock.series+' · '+stock.name+' '+stock.code;
+  const segment=f?'切片':current<=baseLayers?'背板':current<=baseLayers+state.ends[2]?'人物':'纯色';
   $('sliceStats').textContent=segment+' · 覆盖 '+(pct<.01?'<0.01':+pct.toFixed(2))+'%';
   range.setAttribute('aria-valuetext',$('sliceNumber').textContent+'，'+segment+'，'+z+' mm，'+stock.name);
-  $('slicePrev').disabled=current===1;$('sliceNext').disabled=current===total;
-  $('sliceFull').disabled=current===total&&!only;
-  for(const b of [$('sliceStack'),$('sliceOnly')]){
-   const selected=only===(b.id==='sliceOnly');
+  $('slicePrev').disabled=current===1;$('sliceNext').disabled=current===count;
+  $('sliceFull').disabled=current===total&&!only&&!paths.active;
+  $('sliceHelpText').textContent=f?'切片回放':paths.active?'模拟说明':'按模型估算';
+  if(paths.active)paths.layer(current,stock.hex,!f||(current<=total&&Math.abs(f.z*1000-zAt(current))<.5));
+  for(const b of [$('sliceStack'),$('sliceOnly'),$('slicePaths')]){
+   const selected=paths.active?b.id==='slicePaths':b.id===(only?'sliceOnly':'sliceStack');
    b.classList.toggle('active',selected);b.setAttribute('aria-pressed',selected);
   }
  }
  function move(n,single=only){
-  current=clamp(n,1,total);only=single;update();relief.update();
+  current=clamp(n,1,paths.frames?.length||total);only=single;update();relief.update();
+ }
+ function mode(active,single=false,n=current){
+  paths.setActive(active);move(n,single);layout();
  }
  function setup(){
+  paths.setup();
   range.oninput=()=>move(+range.value);
   $('slicePrev').onclick=()=>move(current-1);
   $('sliceNext').onclick=()=>move(current+1);
-  $('sliceStack').onclick=()=>move(current,false);
-  $('sliceOnly').onclick=()=>move(current,true);
-  $('sliceFull').onclick=()=>move(total,false);
-  $('sliceHelp').onclick=()=>dialog('逐层预览','<p>累积显示打印到当前层的形状和近似混色。单层只显示这层有材料的位置，颜色取自当前耗材。覆盖率按整张 60 mm 方板计算。</p><p>首层 0.20 mm，背板其余层 0.10 mm，浮雕每层 0.08 mm。选中滑块后可用方向键逐层查看，Home 和 End 跳到首层和末层。</p><p>按模型高度估算，未模拟喷嘴宽度、走线和细缝合并。导出始终包含完整模型，实际路径请用 Bambu Studio 确认。</p>');
+  $('sliceStack').onclick=()=>mode(false);
+  $('sliceOnly').onclick=()=>mode(false,true);
+  $('slicePaths').onclick=()=>mode(true);
+  $('sliceFull').onclick=()=>mode(false,false,total);
+  $('sliceHelp').onclick=()=>paths.active?paths.help():dialog('逐层预览','<p>累积显示打印到当前层的形状和近似混色。单层只显示这层有材料的位置，颜色取自当前耗材。覆盖率按整张 60 mm 方板计算。</p><p>首层 0.20 mm，背板其余层 0.10 mm，浮雕每层 0.08 mm。选中滑块后可用方向键逐层查看，Home 和 End 跳到首层和末层。</p><p>点「走线」可按线宽模拟或导入 Bambu Studio 切片。导出始终包含当前工程的完整模型。</p>');
  }
- return {setup,sync,levels,reset(){current=total=0;only=false},
+ return {setup,sync,levels,showPaths:()=>mode(true),leavePaths:()=>mode(false),
+  reset(){paths.reset();current=total=0;only=false},
   frame(){
    const colors=toneColors(false);
    return {current,only,baseLayers,z:zAt(current),bottom:current===1?0:zAt(current-1),
@@ -968,6 +1448,7 @@ const relief=(()=>{
  const canvas=$('model'),ctx=canvas.getContext('2d');
  function paint(){
   raf=0;if(view!=='model')return;
+  if(paths.active){paths.paint(ctx);return}
   const {current,only,baseLayers,z:ceiling,bottom,colors,ink}=slices.frame();
   if(!current)return;
   const levels=slices.levels;
@@ -2004,12 +2485,13 @@ function layout(){
  const w=vp.clientWidth,h=vp.clientHeight,small=w<520;
  const space=w<400?105:small?125:185;
  const fit=Math.max(120,Math.min(w-space,h-(small?152:h<710?184:206)));
- displaySize=Math.round(fit);
+ displaySize=Math.round(view==='model'&&paths.active?Math.max(95,Math.min(w-90,h-($('slicePanel').offsetHeight+100))):fit);
  const shift=view==='model'?0:small?15:0;
  for(const el of [art,modelWrap]){
-  const dim=(el===art?1:1.33)*displaySize*zoom;
+  const dim=(el===art||paths.active?1:1.33)*displaySize*zoom;
   el.style.width=el.style.height=dim+'px';
-  el.style.transform='translate(-50%,-50%) translate('+(dx+shift)+'px,'+(dy-(view==='model'?42:6))+'px)';
+  const lift=view==='model'?(paths.active?$('slicePanel').offsetHeight/2-20:42):6;
+  el.style.transform='translate(-50%,-50%) translate('+(dx+shift)+'px,'+(dy-lift)+'px)';
  }
  $('scale').textContent=Math.round(zoom*100)+'%';
  $('measureX').hidden=$('measureY').hidden=zoom>1.05||compare;
@@ -2031,6 +2513,7 @@ function comparison(){
  $('leftTag').textContent=demo?'优化原版':'原图';layout();
 }
 function setView(v){
+ if(v!=='model'&&paths.active)slices.leavePaths();
  closeTone();
  endMaskPreview();
  $('maskLegend').hidden=v!=='mask';
@@ -2044,6 +2527,7 @@ function setView(v){
  }
  if(v==='model'||v==='original')tool='inspect';
  comparison();toolStyle();render();
+ if(v==='model')flush();
 }
 function toolStyle(){
  stopRegionPick();
@@ -2105,7 +2589,8 @@ function setupStage(){
  $('scale').onclick=$('fit').onclick=fitView;
  vp.addEventListener('wheel',e=>{
   e.preventDefault();const b=vp.getBoundingClientRect();
-  zoomBy(Math.exp(-e.deltaY*.0015),e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)
+  const lift=paths.active?$('slicePanel').offsetHeight/2-20:0;
+  zoomBy(Math.exp(-e.deltaY*.0015),e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2+lift)
  },{passive:false});
  vp.onpointerdown=e=>{
   if(gesture||e.button>1)return;
@@ -2114,7 +2599,7 @@ function setupStage(){
   let mode=tool;
   if(e.target.closest('#split'))mode='split';
   else if(tool==='pan'||e.button===1||e.shiftKey)mode='pan';
-  else if(view==='model')mode='rotate';
+  else if(view==='model')mode=paths.active?'pan':'rotate';
   else if(!onArt)mode='pan';
   else if(tool==='pick'){
    const i=y*N+x;
@@ -2161,7 +2646,7 @@ function setupStage(){
  vp.onlostpointercapture=()=>gesture=null;
  vp.onpointerleave=()=>{$('pixel').hidden=$('brushCursor').hidden=true};
  $('model').onkeydown=e=>{
-  if(e.key.startsWith('Arrow')){
+  if(!paths.active&&e.key.startsWith('Arrow')){
    e.preventDefault();relief.rotate(10*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),10*((e.key==='ArrowDown')-(e.key==='ArrowUp')));
   }
  };
@@ -2874,6 +3359,7 @@ function loadArtwork(pix,title,isDemo,settings=null,key=null){
 }
 async function importImage(file){
  if(!file)return;
+ if(/\.(3mf|gcode)$/i.test(file.name))return paths.load(file);
  if(/\.ninegrid$/i.test(file.name))return openProject(file);
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('请选择 PNG、JPEG 或 WebP 图片');return}
  try{

@@ -100,6 +100,35 @@
  #sliceStock{gap:4px}
 }
 @media(max-width:360px){#sliceChip{display:none}#slicePanel{font-size:11px}#sliceZ{font-size:10px}}
+.pathView #model{filter:none;box-shadow:0 0 0 1px #26363e25,0 4px 18px #1625311a}
+#pathControls{border-block:1px solid var(--b);margin:5px 0;padding:6px 0}
+#pathControls .row+.row{margin-top:5px}
+#pathControls label{display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer}
+#pathControls input[type=checkbox]{margin:0;accent-color:var(--teal)}
+#pathControls button{flex:none;white-space:nowrap}
+#pathSeek{flex:1;touch-action:none}
+#pathSeek::-moz-range-track{height:5px;background:var(--rail)}
+body:has(.pathView) #toast{bottom:auto;top:138px}
+#pathPct{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+#pathSource{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pathWidth{flex:none;width:78px;height:26px;padding:0 4px}
+#pathLegend{margin-top:5px;text-align:center;color:var(--muted)}
+#pathLegend b:first-child{color:#007c94}
+#pathLegend b:nth-child(2){color:#c02151}
+@media(max-width:1300px){
+ .modelView.pathView #zoomBar{bottom:237px;left:5px;flex-direction:column}
+}
+@media(max-width:760px){
+ .modelView.pathView #zoomBar{bottom:207px}
+ #slicePanel #pathControls .row{gap:5px}
+ #pathControls{font-size:11px;padding:4px 0;margin:3px 0}
+ #pathWidth{width:72px}
+}
+@media(max-width:410px){
+ #sliceLabel{display:none}
+ #slicePanel .sliceHead{gap:4px}
+ #slicePanel #sliceTabs button{padding:0 4px}
+}
 #dialog.tipWindow{width:min(924px,96vw)}
 #tipLayout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:20px;align-items:center}
 #tipMap{display:block;width:min(100%,68vh);cursor:crosshair;border-radius:7px;margin:auto}

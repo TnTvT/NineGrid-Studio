@@ -5,6 +5,7 @@ const relief=(()=>{
  const canvas=$('model'),ctx=canvas.getContext('2d');
  function paint(){
   raf=0;if(view!=='model')return;
+  if(paths.active){paths.paint(ctx);return}
   const {current,only,baseLayers,z:ceiling,bottom,colors,ink}=slices.frame();
   if(!current)return;
   const levels=slices.levels;

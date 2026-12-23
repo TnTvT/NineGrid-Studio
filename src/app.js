@@ -29,6 +29,7 @@ function loadArtwork(pix,title,isDemo,settings=null,key=null){
 }
 async function importImage(file){
  if(!file)return;
+ if(/\.(3mf|gcode)$/i.test(file.name))return paths.load(file);
  if(/\.ninegrid$/i.test(file.name))return openProject(file);
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('请选择 PNG、JPEG 或 WebP 图片');return}
  try{

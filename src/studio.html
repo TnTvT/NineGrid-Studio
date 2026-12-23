@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NineGrid Studio V0.5 · 浮雕编辑器</title>
+<title>NineGrid Studio V0.6 · 浮雕编辑器</title>
 <meta name="description" content="NineGrid Studio 让你在浏览器中分色、调节耗材层数与曲线，预览并导出四色浮雕 3MF。图片在本机处理。">
 <link rel="icon" href="data:,">
 <style>/*styles*/</style>
@@ -52,6 +52,7 @@
       <div id="sliceStock"><i class="swatch" id="sliceChip"></i><span id="sliceLabel"></span></div>
       <div class="miniTabs" id="sliceTabs">
         <button id="sliceStack" aria-pressed="true">累积</button><button id="sliceOnly" aria-pressed="false">单层</button>
+        <button id="slicePaths" aria-pressed="false">走线</button>
       </div>
     </div>
     <div class="row sliceRail">
@@ -59,9 +60,28 @@
       <input type="range" min="1" max="29" step="1" value="29" id="sliceRange" aria-label="预览到第几层">
       <button id="sliceNext" title="下一层" data-i="Plus"></button>
     </div>
+    <div id="pathControls" hidden>
+      <div class="row">
+        <button id="pathPlay" class="tint">播放</button>
+        <input id="pathSeek" type="range" min="0" max="1000" value="1000" aria-label="本层走线进度">
+        <output id="pathPct" for="pathSeek">100%</output>
+        <label><input type="checkbox" id="pathTravel">空移</label>
+      </div>
+      <div class="row">
+        <span id="pathSource"></span>
+        <select id="pathWidth" aria-label="模拟挤出线宽" title="模拟挤出线宽（毫米）">
+          <option value=".32">0.32 mm</option><option value=".40">0.40 mm</option><option value=".42" selected>0.42 mm</option><option value=".48">0.48 mm</option><option value=".50">0.50 mm</option>
+        </select>
+        <button id="pathClear" hidden>回到模拟</button>
+        <label title="将整层挤出与当前工程同一层对照"><input type="checkbox" id="pathDiff">查缝隙</label>
+        <button id="pathLoad" class="outline">导入切片</button>
+        <input id="pathFile" type="file" accept=".gcode,.3mf" hidden>
+      </div>
+      <div id="pathLegend" hidden><b>未覆盖</b> · <b>超出轮廓</b>　与当前工程整层对照</div>
+    </div>
     <div class="row sliceFoot">
       <span id="sliceStats"></span>
-      <button id="sliceHelp" title="查看层高与预览说明">按模型估算 <i data-i="CircleHelp"></i></button>
+      <button id="sliceHelp" title="查看层高与预览说明"><span id="sliceHelpText">按模型估算</span><i data-i="CircleHelp"></i></button>
       <button id="sliceFull" class="tint">看完整模型</button>
     </div>
   </div>
@@ -117,7 +137,7 @@
   </div>
   <div id="info" class="readout"><i class="led"></i>实时预览</div>
   <div id="pixel" class="readout" hidden></div>
-  <div id="drop" hidden>拖放图片到此处</div>
+  <div id="drop" hidden>拖放图片、工程或切片到此处</div>
   <div id="busy" role="status">正在载入黑死牟…</div>
 </section>
 <aside aria-label="调节面板">
