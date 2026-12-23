@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NineGrid Studio V0.4 · 浮雕编辑器</title>
+<meta name="description" content="NineGrid Studio 让你在浏览器中分色、调节耗材层数与曲线，预览并导出四色浮雕 3MF。图片在本机处理。">
+<link rel="icon" href="data:,">
+<style>/*styles*/</style>
+</head>
+<body>
+<header>
+  <h1><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>NineGrid Studio</h1>
+  <span class="rule"></span>
+  <button id="name" class="plain" title="重命名作品"><span id="title">黑死牟</span><i data-i="Pencil"></i></button>
+  <div class="grow"></div>
+  <button id="drafts" title="自动保存的本机草稿"><i data-i="Files"></i><span>草稿</span><i id="draftLed"></i></button>
+  <div class="history">
+    <button id="undo" title="撤销 (Ctrl+Z)" data-i="Undo2"></button><button id="redo" title="重做 (Ctrl+Y)" data-i="Redo2"></button>
+    <button id="reset" title="恢复初始参数" data-i="RotateCcw"></button>
+    <button id="saveProject" title="保存可编辑工程 (Ctrl+S)" data-i="Save"></button>
+  </div>
+  <span class="rule"></span>
+  <button id="import" class="outline"><i data-i="ImagePlus"></i>导入图片</button>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.ninegrid" hidden>
+  <button id="export" class="primary"><i data-i="Download"></i><span>导出 3MF</span></button>
+</header>
+<main>
+<section id="workspace" aria-label="预览工作区">
+  <div class="tabs float" id="modes">
+    <button data-view="original"><i data-i="Image"></i>原图</button>
+    <button data-view="mask"><i data-i="Blend"></i>分色</button>
+    <button data-view="flat" class="active"><i data-i="Layers"></i>浮雕预览</button>
+    <button data-view="model"><i data-i="Box"></i>3D 视图</button>
+  </div>
+  <button id="compare" class="float" title="拖动分界线对比优化原版 (C)"><i data-i="SquareSplitHorizontal"></i><span>对比</span></button>
+  <div id="viewport">
+    <div id="modelWrap"><canvas id="model" aria-label="可旋转的三维浮雕" tabindex="0"></canvas></div>
+    <div id="art">
+      <canvas id="surface" width="1024" height="1024" aria-label="当前作品"></canvas>
+      <canvas id="toneMask" width="1024" height="1024" aria-hidden="true" hidden></canvas>
+      <canvas id="reference" width="1024" height="1024" hidden></canvas>
+      <div id="split" hidden><button title="拖动对比" data-i="ArrowLeftRight"></button></div>
+      <div id="compareTags" hidden><span id="leftTag">优化原版</span><span>当前</span></div>
+      <div id="measureX" class="measure"><span>60 mm</span></div>
+      <div id="measureY" class="measure"><span>60 mm</span></div>
+    </div>
+    <div id="brushCursor" hidden></div>
+  </div>
+  <div id="tonePin" hidden></div>
+  <div id="toneBar" class="float" role="group" aria-label="点击调色" hidden>
+    <div class="row" id="toneHeader" title="拖动可移动调色条">
+      <i id="toneFrom" class="swatch"></i><span id="toneSource"></span><i data-i="ChevronRight"></i>
+      <i id="toneTo" class="swatch"></i><strong id="toneName"></strong>
+      <button id="toneCancel" data-i="X" title="取消本次调整 (Esc)"></button>
+    </div>
+    <div id="toneTrack">
+      <div id="toneScale"></div>
+      <input type="range" min="1" step="1" id="toneRange" aria-label="目标颜色与输出层">
+    </div>
+    <div class="row">
+      <select id="toneScope" aria-label="影响范围">
+        <option value="all">全部纯色</option>
+        <option value="band">同一色阶</option>
+        <option value="0">仅此灰度</option>
+        <option value="3">相近灰度 ±3</option>
+        <option value="8">相近灰度 ±8</option>
+      </select>
+      <output id="toneLevel" for="toneRange"></output>
+      <button id="toneDone" data-i="Check" title="应用调整 (Enter)"></button>
+    </div>
+    <div class="row" id="toneStatus">
+      <span id="toneArea" role="status"></span>
+      <button id="toneClear" title="移除选区内的局部调色，重新跟随灰度曲线" hidden>清除局部</button>
+    </div>
+    <div class="row" id="toneOptions">
+      <button id="toneConnected" role="switch" aria-checked="false" title="只调整与落点上下左右相连且在灰度范围内的像素">仅相连区域<span aria-hidden="true"></span></button>
+      <button id="toneHighlight" role="switch" aria-checked="false" aria-controls="toneMask" title="显示或隐藏选区高亮">高亮<span aria-hidden="true"></span></button>
+    </div>
+    <button id="toneRegion" class="tint"><i data-i="Plus"></i>保存选区为独立区域</button>
+  </div>
+  <nav class="float" id="tools" aria-label="画布工具">
+    <button data-tool="inspect" class="active" data-i="MousePointer2" title="点击画面调整颜色与层数 (V)"></button>
+    <button data-tool="pan" data-i="Hand" title="平移画布 (H)"></button>
+    <div class="line"></div>
+    <button data-tool="pick" data-i="Pipette" title="吸取纯色色相 (I)"></button>
+    <button data-tool="add" data-i="Brush" title="添加纯色选区 (B)"></button>
+    <button data-tool="erase" data-i="Eraser" title="还原人物选区 (E)"></button>
+    <div class="line"></div>
+    <button id="grid" data-i="Grid3X3" title="显示九宫格参考线 (G)"></button>
+  </nav>
+  <div id="riskTools"><button id="risk" aria-pressed="false" title="高亮只覆盖第一层深灰的采样点，按网格估算"><i data-i="ScanEye"></i><span>单层灰</span></button><button id="repairOpen" title="修复单层灰或清理细碎色块">修复</button></div>
+  <div class="float" id="toolHint" hidden></div>
+  <div id="maskDelta" role="status" hidden></div>
+  <div class="float" id="zoomBar">
+    <button id="minus" title="缩小" data-i="Minus"></button><button id="scale" title="恢复默认视图">100%</button>
+    <button id="plus" title="放大" data-i="Plus"></button><span class="rule"></span>
+    <button id="fit" title="适应画布 (F)" data-i="Scan"></button>
+  </div>
+  <div id="info" class="readout"><i class="led"></i>实时预览</div>
+  <div id="pixel" class="readout" hidden></div>
+  <div id="drop" hidden>拖放图片到此处</div>
+  <div id="busy" role="status">正在载入黑死牟…</div>
+</section>
+<aside aria-label="调节面板">
+  <section>
+    <div class="sectionHead">
+      <h2><button class="fold" aria-expanded="true"><i data-i="ScanLine"></i>图像分色</button></h2>
+      <button id="auto" class="tint" title="按图片主色重新分离"><i data-i="Sparkles"></i>自动分色</button>
+    </div>
+    <div class="controls" id="segControls">
+      <div class="row">
+        <label for="backgroundColor">背景颜色</label>
+        <button id="backgroundColor" aria-haspopup="dialog">
+          <i class="swatch" id="backgroundSwatch"></i><strong id="backgroundName"></strong>
+          <small id="backgroundSeries"></small><span class="grow"></span><span class="changeColor">换色<i data-i="ChevronDown"></i></span>
+        </button>
+      </div>
+      <div class="row hueRow"><label for="hue">原图色相</label><button class="chip" title="吸取原图色相来识别纯色区域，打印颜色在上方选择" id="picker"><i class="swatch" id="sample"></i><i data-i="Pipette"></i></button>
+        <input type="range" id="hue" min="0" max="359" step="1"><output for="hue" id="hueText"></output></div>
+      <div class="row"><label for="tolerance">色相容差</label>
+        <div class="maskSlider" title="柱越高，色相偏差在该位置的像素越多。向右扩大选区。">
+          <canvas id="toleranceBins" width="181" height="28" aria-hidden="true"></canvas>
+          <input type="range" min="0" max="180" id="tolerance">
+        </div><output for="tolerance" id="toleranceText"></output></div>
+      <div class="row"><label for="threshold" title="相对目标颜色的通道差阈值">色度阈值</label>
+        <div class="maskSlider" title="柱越高，色度在该位置的像素越多。向左可选入较淡的颜色。">
+          <canvas id="thresholdBins" width="101" height="28" aria-hidden="true"></canvas>
+          <input type="range" min="0" max="100" id="threshold">
+        </div><output for="threshold" id="thresholdText"></output></div>
+      <div id="maskLegend" hidden>
+        <span><i id="maskOn"></i>已选 <b id="selectedArea"></b></span>
+        <span><i id="maskOff"></i>未选 <b id="excludedArea"></b></span>
+        <button id="monoMask" aria-pressed="false" title="白色为已选区域，黑色为未选区域">黑白蒙版</button>
+      </div>
+      <div id="maskExtra" hidden><span id="paintNote"></span><button id="clearPaint">清除笔迹</button></div>
+    </div>
+  </section>
+  <section id="regionSection">
+    <div class="sectionHead"><h2><i data-i="Layers"></i>区域管理 <small id="regionCount"></small></h2>
+      <button class="tint" id="newRegion"><i data-i="Plus"></i>新建区域</button>
+    </div>
+    <div id="regionList"></div>
+  </section>
+  <section>
+    <div class="sectionHead">
+      <h2><button class="fold" aria-expanded="true"><i data-i="ChartSpline"></i>灰度曲线</button></h2>
+      <button id="smartOpen" class="tint"><i data-i="Sparkles"></i>智能曲线</button>
+      <div class="miniTabs" id="curveTabs"><button data-part="person" class="active">人物</button><button data-part="solid">纯色</button></div>
+    </div>
+    <div class="controls" id="curveControls">
+      <div id="zoneCaption" hidden></div>
+      <div class="row curveOptions">
+        <select id="preset" aria-label="曲线预设"></select>
+        <button id="mergeOpen" class="tint" title="合并全图相近的灰度"><i data-i="Blend"></i>合并灰度</button>
+        <button id="removePt" data-i="Trash2" title="删除选中控制点 (Delete)"></button>
+        <button id="resetCurve" data-i="RotateCcw" title="还原当前曲线"></button>
+      </div>
+      <div class="chart">
+        <svg id="curve" viewBox="0 0 320 142" preserveAspectRatio="none" aria-label="灰度曲线，点击新增，拖动调整，双击删除" tabindex="0">
+          <g id="chartGrid"></g><path id="hist"></path><path id="curvePath"></path><g id="nodes"></g>
+        </svg>
+        <div class="ramp"></div>
+      </div>
+      <div class="row curveFoot"><span>输入灰度</span><input id="inX" aria-label="控制点输入灰度" type="number" min="0" max="255"><i data-i="ArrowLeftRight"></i><span>输出层</span><input id="outY" aria-label="控制点输出层" type="number" min="1" step="0.01"><button id="curveHelp" data-i="CircleHelp" title="如何调整曲线"></button></div>
+    </div>
+  </section>
+  <section>
+    <div class="sectionHead">
+      <h2><button class="fold" aria-expanded="true"><i data-i="Layers3"></i>耗材分层</button></h2>
+      <button id="restoreLayers" class="smallText" title="恢复默认配方"><i data-i="RotateCcw"></i>重置</button>
+    </div>
+    <div class="controls" id="materialControls">
+      <div id="bar" title="拖动分界点调整截止层"></div>
+      <div class="matRow matHeader"><span>耗材</span><span>实际层数</span><span>截止层</span></div>
+      <div id="materials"></div>
+      <div class="baseRow"><label for="base">背板厚度</label><div class="stepper"><button data-base="-1" title="减薄背板" data-i="Minus"></button><input type="number" aria-label="背板厚度（毫米）" id="base" step="0.1" min="0.2" max="5"><span>mm</span><button data-base="1" title="加厚背板" data-i="Plus"></button></div></div>
+      <div class="summary"><span id="formula"></span><span id="total"></span></div>
+    </div>
+  </section>
+</aside>
+</main>
+<footer>
+  <span><i data-i="Printer"></i>Bambu Lab P1S</span><span>喷嘴 <b>0.4 mm</b></span><span>浮雕层高 <b>0.08 mm</b></span>
+  <span class="grow"></span><a class="projectLink" href="https://github.com/TnTvT/NineGrid-Studio#readme" target="_blank" rel="noopener noreferrer">GitHub · 示例与 Skill ↗</a><span><i data-i="Ruler"></i><b id="dims"></b></span><span id="count"></span>
+</footer>
+<dialog id="mergeDialog" aria-labelledby="mergeTitle">
+  <div class="row mergeHead">
+    <h2 id="mergeTitle"><i data-i="Blend"></i>合并灰度</h2>
+    <span id="mergePart"></span><span class="grow"></span>
+    <button id="mergeClose" data-i="X" title="取消并关闭"></button>
+  </div>
+  <div id="mergeBody">
+    <div id="mergeStage">
+      <canvas id="mergePreview" width="1024" height="1024" aria-label="灰度合并预览"></canvas>
+      <div class="miniTabs" id="mergeViews" aria-label="预览方式">
+        <button data-merge-view="before">合并前</button>
+        <button data-merge-view="after">合并后</button>
+        <button data-merge-view="changes" title="高亮表面色阶发生改变的像素"><i data-i="ScanEye"></i>色阶变化</button>
+      </div>
+    </div>
+    <div id="mergePanel">
+      <div class="row"><b>自动精简</b><span class="grow"></span><button id="mergeRestore" class="smallText"><i data-i="RotateCcw"></i>还原映射</button></div>
+      <div class="row"><label for="mergeCount">保留色阶</label><input id="mergeCount" type="range" min="1" step="1"><output id="mergeNumber" for="mergeCount"></output></div>
+      <label id="mergeSafe"><input id="mergeAvoid" type="checkbox" checked>自动合并时避开单层灰</label>
+      <div class="mergeMapRow mergeLabels"><span>原色阶</span><span>输入灰度</span><span>占比</span><span>目标层</span></div>
+      <div id="mergeRows"></div>
+      <p id="mergeHint"></p>
+    </div>
+  </div>
+  <div class="row mergeFooter">
+    <div class="grow" role="status"><b id="mergeSummary"></b><div id="mergeDetail"></div></div>
+    <button class="outline" id="mergeCancel">取消</button>
+    <button class="primary" id="mergeApply"><i data-i="Check"></i>应用合并</button>
+  </div>
+</dialog>
+<dialog id="dialog"><div class="dialogTop"><h2 id="dialogTitle"></h2><button title="关闭" id="close" data-i="X"></button></div><div id="dialogBody"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script>
+'use strict';
+/*bundle*/
+</script>
+</body>
+</html>

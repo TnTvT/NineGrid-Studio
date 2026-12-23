@@ -1,0 +1,64 @@
+/* Project controls */
+#drafts{font-size:12px;gap:5px;color:#526570}
+#draftLed{width:7px;height:7px;border-radius:50%;background:#c1cfd1}
+#draftLed[data-status=ok]{background:#0aa883}
+#draftLed[data-status=pending]{background:#efa633}
+#draftLed[data-status=error]{background:#bf4e29}
+#draftRows{max-height:55vh;overflow:auto}
+.draftRow{padding:5px 0;border-bottom:1px solid var(--b)}
+.draftRow .grow{flex-direction:column;align-items:start;min-width:0;gap:3px;padding:6px}
+.draftRow b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.draftRow small,.regionRow small{color:var(--muted)}
+#riskTools{position:absolute;right:17px;bottom:20px;display:flex;align-items:center;background:#ffffffdb;border:1px solid var(--b);padding:3px;border-radius:9px;box-shadow:var(--shadow)}
+#riskTools #risk{position:static;min-height:27px}
+#repairOpen{font-size:12px;min-height:27px;color:var(--teal);font-weight:600;padding:0 7px;background:var(--soft)}
+#toneBar #toneRegion{width:100%;margin-top:6px}
+#toneSource{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#regionSection{padding-block:10px}
+#regionSection h2{gap:8px}
+#regionSection h2 svg{color:var(--teal)}
+#regionCount{font-size:12px;color:var(--muted)}
+.regionRow{display:flex;align-items:center;margin-top:5px;gap:2px;border-radius:7px;border:1px solid #e3eaec;padding:2px}
+.regionRow.chosen{background:var(--soft);border-color:#91d8c1}
+.regionRow button{padding:0 5px;font-size:12px;min-height:26px}
+.regionRow .icon{width:15px}
+.regionRow .zoneName{flex:1;min-width:0;justify-content:flex-start}
+.zoneName i{width:13px;height:13px;border-radius:50%;flex:none;border:1px solid #0001}
+.zoneName span{overflow:hidden;text-overflow:ellipsis}
+.zoneEye[aria-pressed=false]+button{opacity:.55}
+.zoneLock[aria-pressed=true]{background:#ffeac4;color:#734309}
+#zoneCaption{font-size:12px;color:var(--teal);overflow-wrap:anywhere}
+#curveControls.readOnly{opacity:.6}
+#zoneForm label,#fixOptions>label:not(:has(input)){display:grid;gap:6px;margin-bottom:12px}
+#zoneForm select,#fixOptions select{width:100%;height:34px}
+#smartOpen{padding:0 7px;gap:4px}
+#dialog.smartWindow{width:min(930px,96vw)}
+#smartChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#smartChoices button{display:flex;flex-direction:column;align-items:start;justify-content:start;gap:5px;text-align:left;border:2px solid #e2e9ea;padding:7px;white-space:normal;border-radius:10px}
+#smartChoices button[aria-pressed=true]{border-color:var(--teal);background:var(--soft)}
+#smartChoices canvas,#fixPreview{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px}
+#smartChoices strong{font-size:14px;margin-top:4px}
+#smartChoices span{font-size:12px;color:var(--muted)}
+#smartChoices small{color:var(--teal);font-size:12px}
+#dialog.smartWindow .row,#fixOptions .row{justify-content:flex-end}
+#dialogBody #applySmart,#dialogBody #fixApply{width:auto;margin:0}
+#dialog.repairWindow{width:min(848px,96vw)}
+#fixGrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:center}
+#fixStats{background:var(--soft);color:#076554;line-height:1.8;padding:9px 12px;border-radius:7px;margin:14px 0}
+#fixViews{justify-content:space-around}
+#fixOptions input{accent-color:var(--teal)}
+@media(max-width:1100px){#smartOpen .icon{display:none}#regionSection{padding-block:7px}.miniTabs#curveTabs button{padding:0 7px}#riskTools{right:6px}}
+@media(max-width:870px){#smartChoices{grid-template-columns:repeat(2,minmax(0,1fr))}#smartOpen{padding:0 4px;font-size:11px}#curveTabs button{font-size:11px}#drafts span{display:none}}
+@media(max-width:740px){
+ #drafts{padding:0 2px}#riskTools{bottom:8px;right:4px}
+ #zoomBar{left:8px;transform:none}#riskTools #risk{gap:2px;padding:0 4px}
+ #riskTools .icon{display:none}#fixGrid{display:block}#fixPreview{margin:0 auto 14px;width:min(100%,34dvh)}
+ #dialog.smartWindow,#dialog.repairWindow{padding:12px}
+ #smartChoices button{padding:5px}#smartChoices{gap:6px}
+}
+@media(max-width:390px){#draftLed{display:none}header h1{font-size:14px;gap:5px}.history button{padding:0 3px}#zoomBar button{padding:0 4px}#zoomBar #scale{min-width:42px}}
+@media(max-width:375px){.history button#saveProject{display:flex}.history{display:flex}.history button:not(#saveProject){display:none}}
+
+.projectLink{color:var(--teal);white-space:nowrap;text-decoration:none}
+.projectLink:hover{text-decoration:underline}
+@media(max-width:900px){footer .projectLink{display:none}}

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.3mf binary
+*.png binary
+*.ninegrid binary
+src/data.json -diff
+docs/index.html -diff
