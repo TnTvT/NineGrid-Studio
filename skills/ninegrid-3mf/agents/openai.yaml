@@ -1,0 +1,4 @@
+interface:
+  display_name: "NineGrid 九宫格浮雕"
+  short_description: "批量将灰阶人物与单色背景图片转为四色浮雕 3MF，离线切片验证"
+  default_prompt: "用 $ninegrid-3mf 把指定的九宫格图片做成可打印的四色 3MF，检查单层灰和换料层，放到原图旁边。"
