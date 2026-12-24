@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NineGrid Studio V0.6 · 浮雕编辑器</title>
+<title>NineGrid Studio V0.7 · 浮雕编辑器</title>
 <meta name="description" content="NineGrid Studio 让你在浏览器中分色、调节耗材层数与曲线，预览并导出四色浮雕 3MF。图片在本机处理。">
 <link rel="icon" href="data:,">
 <style>:root{--ink:#202a30;--muted:#62707b;--b:#dce3e6;--light:#f3f6f7;--teal:#087f69;--soft:#e3f5ef;--w:clamp(342px,26vw,395px);--pad:22px;--shadow:0 2px 5px #1d383e0a,0 4px 16px #23373e06}
@@ -454,6 +454,55 @@ body:has(.pathView) #toast{bottom:auto;top:138px}
 #tipStats{border-radius:6px;background:var(--soft);color:#106c5b;padding:9px 10px;margin:14px 0 8px;font-size:13px}
 #tipSide .row{gap:6px}
 #tipSide .tipActions{justify-content:flex-end}
+#detailTools{gap:7px}
+#detailTools button{flex:1 0 auto;white-space:nowrap;padding:0 6px}
+#dialog.detailWindow{width:min(1050px,96vw);max-width:96vw;max-height:96dvh;overscroll-behavior:contain}
+#detailLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(425px,1.22fr);gap:24px;align-items:start}
+#detailLayout .row{gap:8px}
+#detailLeft strong{font-size:14px}
+#detailLeft .row:first-child{height:33px}
+#detailScope{margin-left:auto;color:var(--muted)}
+#detailLeft p,#detailLayout small{font-size:12px;color:var(--muted)}
+#detailMap{display:block;width:min(100%,55dvh);touch-action:none;cursor:crosshair;margin:10px auto 14px;border-radius:6px}
+#detailLayout select{height:29px;padding:0 6px;font-size:12px;flex:none}
+#detailLayout label{font-size:12px;white-space:nowrap}
+#detailLayout output{font-weight:600;font-variant-numeric:tabular-nums;color:var(--teal)}
+.detailTop{justify-content:space-between;flex-wrap:wrap}
+#detailPair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px auto 8px;max-width:66dvh}
+#detailPair div{position:relative;text-align:center;font-size:12px;color:var(--muted)}
+#detailCursor{pointer-events:none;position:absolute;border-radius:50%;transform:translate(-50%,-50%);border:1px solid white;box-shadow:0 0 0 1px #182635}
+#detailLeft #detailHint{color:var(--ink);line-height:1.55}
+#detailPair canvas{display:block;width:100%;box-shadow:0 0 0 1px var(--b);border-radius:6px;margin-bottom:6px}
+#detailAfter.painting{cursor:crosshair;touch-action:none;box-shadow:0 0 0 2px var(--teal)}
+#detailKey{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:12px}
+#detailKey span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:#fb345d;margin-right:4px}
+#detailKey span:nth-child(2)::before{background:#ff9400}
+#detailKey span:last-child::before{background:#00c9ea}
+#detailZ,.detailEdit,#detailBrush{margin-top:10px}
+#detailZ{padding-block:7px;border-block:1px solid var(--b)}
+#detailBrush label,.detailEdit label{flex:1;min-width:0}
+#detailBrush select,#detailMode{width:110px}
+#detailLayout input[type=range]{width:0;height:22px;touch-action:none}
+#detailReplaceLabel{display:flex;align-items:center;gap:4px;margin-top:8px}
+#detailUndo{font-size:12px;min-height:26px;padding:0 5px}
+#detailStats{color:#116955;background:#e9f6f1;padding:9px 10px;border-radius:7px;margin:12px 0}
+#detailStats.warn{color:#81430b;background:#fff2d9}
+#detailLayout .detailActions{justify-content:flex-end}
+.detailActions small{margin-right:auto}
+#detailLayout #detailApply{margin:0;width:auto}
+@media(max-width:780px){
+ #dialog.detailWindow{padding:13px}
+ #detailLayout{display:block}
+ #detailMap{width:min(100%,30dvh);margin:3px auto 6px}
+ #detailLeft p{line-height:1.4;margin:5px 0 10px}
+ #detailLayout .row,#detailKey{gap:5px}
+ #detailTabs button{padding:0 5px;font-size:11px}
+ #detailLayout select{padding:0 2px}
+ #detailBrush select,#detailMode{width:88px}
+ #detailKey,#detailLayout label,#detailStats,#detailLayout small{font-size:11px}
+ #detailPair{max-width:45dvh}
+ #detailRight .detailActions{position:sticky;bottom:-14px;padding:5px 0 10px;background:white}
+}
 #dialogBody #tipApply{margin:0;width:auto}
 @media(max-width:740px){
  #dialog.tipWindow{padding:12px}
@@ -665,10 +714,13 @@ body:has(.pathView) #toast{bottom:auto;top:138px}
   <section>
     <div class="sectionHead">
       <h2><button class="fold" aria-expanded="true"><i data-i="Layers3"></i>耗材分层</button></h2>
-      <button id="taperOpen" class="tint" title="让人物亮线的末端逐层收尖"><i data-i="Layers"></i>线尾渐变</button>
       <button id="restoreLayers" class="smallText" title="恢复默认配方"><i data-i="RotateCcw"></i>重置</button>
     </div>
     <div class="controls" id="materialControls">
+        <div class="row" id="detailTools">
+          <button id="detailOpen" class="tint" title="框选局部，检查可打印性并调整细线和缝隙"><i data-i="ScanEye"></i>局部可打印性优化</button>
+          <button id="taperOpen" class="tint" title="让人物亮线的末端逐层收尖"><i data-i="Layers"></i>线尾渐变</button>
+        </div>
       <div id="bar" title="拖动分界点调整截止层"></div>
       <div class="matRow matHeader"><span>耗材</span><span>实际层数</span><span>截止层</span></div>
       <div id="materials"></div>
@@ -1097,8 +1149,12 @@ function toolpathReader(){
 
 // Approximate a 60 mm slice from its mask. Distances are in sample pitches.
 // Extract inset contours using marching squares, then fill diagonally.
-function estimatePaths(levels,layer,width){
- const stride=N+2,step=60/N,space=width/step;
+function estimatePaths(levels,layer,width,crop){
+ const pitch=60/N;
+ return estimateSquare(levels,layer,width,pitch,crop?.size||N,crop?.x||0,crop?.y||0);
+}
+function estimateSquare(levels,layer,width,step,N,originX,originY){
+ const stride=N+2,space=width/step;
  const d=new Float32Array(stride*stride),diag=Math.SQRT2;
  for(let y=1;y<=N;y++)for(let x=1,p=y*stride+1,i=(y-1)*N;x<=N;x++,p++,i++){
   if(levels[i]>=layer)d[p]=Math.min(d[p-1]+1,d[p-stride]+1,d[p-stride-1]+diag,d[p-stride+1]+diag);
@@ -1149,11 +1205,13 @@ function estimatePaths(levels,layer,width){
    }
   }
  }
- contour(.5+space*1.45);contour(.5+space*.5);
+ // Keep a one-bead ridge when its centre falls on an integer sample.
+ contour(.5+space*1.45);contour(Math.min(.5+space*.5,Math.floor(space*.5)+.96));
  let reverse=false;
  const inset=space*2.20+.5;
- for(let intercept=-N;intercept<=N;intercept+=space*diag*.94){
-  const off=Math.round(intercept),left=Math.max(0,-off),right=Math.min(N,N-off);
+ const full=Math.round(60/step),phase=layer%2?originX-originY:N-full+originX+originY;
+ for(let intercept=-full;intercept<=full;intercept+=space*diag*.94){
+  const off=Math.round(intercept)+phase,left=Math.max(0,-off),right=Math.min(N,N-off);
   let drawing=false,ax,ay,bx,by;
   for(let i=left;i<=right;i++){
    const x=reverse?right-1-(i-left):i,y=layer%2?x+off:N-1-x-off;
@@ -3224,6 +3282,382 @@ function setupTaper(){
  };
 }
 
+// Work on the selected print layer, retaining a halo for neighbouring
+// geometry. Only the inner square can be committed to the project.
+function detailCrop(box,replace=false){
+ const pad=28,size=box.side+2*pad,x=box.x-pad,y=box.y-pad;
+ const levels=new Uint8Array(size*size),editable=new Uint8Array(levels.length);
+ const base=state.base*100;
+ for(let j=0,p=0;j<size;j++)for(let i=0;i<size;i++,p++){
+  if(i+x<0||i+x>=N||j+y<0||j+y>=N)continue;
+  const k=(y+j)*N+x+i;
+  levels[p]=Math.round((zmap[k]-base)/80);
+  if(i<pad||i>=size-pad||j<pad||j>=size-pad)continue;
+  editable[p]=!seg[k]&&regionIds[k]===activeRegion&&!hiddenPixel(k)&&
+   !currentRegion()?.locked&&(replace||!state.local?.[k]);
+ }
+ return {x,y,size,pad,levels,editable};
+}
+// A disk that fits entirely inside a feature represents a possible bead
+// centre. Reconstruct reachable pixels and separate isolated islands.
+function detailRisk(levels,size,layer,width){
+ const high=levels.map(l=>Number(l>=layer)),risk=new Uint8Array(high.length);
+ const radius=width*N/120,r=Math.floor(radius),disk=[0];
+ for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
+  if((x||y)&&x*x+y*y<=radius*radius)disk.push(y*size+x);
+ }
+ const queue=new Uint32Array(high.length),visited=new Uint8Array(high.length);
+ let count=0;
+ for(let y=r;y<size-r;y++)for(let x=r,p=y*size+r;x<size-r;x++,p++){
+  const value=high[p];
+  let fits=true;
+  for(const d of disk)if(high[p+d]!==value){fits=false;break}
+  if(!fits)continue;
+  for(const d of disk)risk[p+d]=1;
+  if(value){queue[count++]=p;visited[p]=1}
+ }
+ const four=[1,-1,size,-size];
+ for(let j=0;j<count;j++){
+  const p=queue[j];
+  if(p<size||p>=high.length-size||p%size===0||p%size===size-1)continue;
+  for(const d of four)if(high[p+d]&&!visited[p+d]){
+   visited[p+d]=1;queue[count++]=p+d;
+  }
+ }
+ for(let p=0;p<high.length;p++)risk[p]=risk[p]?0:!high[p]?1:visited[p]?2:3;
+ return risk;
+}
+// Fit a bead in isolated highlights without merging them with neighbours.
+// Score possible centres by overlap, preferring clearance from other ink.
+function fitIslands(crop,layer,risk,steps,width,next,firstGray){
+ const {size:s,levels,editable}=crop;
+ const labels=new Uint32Array(levels.length),queue=new Uint32Array(levels.length);
+ const disk=[],border=[],r=width*N/120+.35*(steps-1),r2=r+3;
+ for(let j=-Math.floor(r2);j<=r2;j++)for(let i=-Math.floor(r2);i<=r2;i++){
+  const d=Math.hypot(i,j);
+  if(d<=r)disk.push(j*s+i);else if(d<=r2)border.push(j*s+i);
+ }
+ const four=[-s,1,s,-1];
+ for(let seed=0;seed<levels.length;seed++){
+  if(risk[seed]!==3||!editable[seed]||labels[seed])continue;
+  const id=seed+1;
+  let count=1,inside=true;
+  labels[seed]=id;queue[0]=seed;
+  for(let i=0;i<count;i++){
+   const p=queue[i];
+   if(!editable[p]){inside=false;continue}
+   for(const d of four)if(risk[p+d]===3&&!labels[p+d]){
+    queue[count++]=p+d;labels[p+d]=id;
+   }
+  }
+  if(!inside||count<4)continue;
+  // A round point can disappear even at nominal line width. Extend
+  // along the principal axis so the slicer has room for a short run.
+  let sx=0,sy=0,xx=0,yy=0,xy=0;
+  for(let i=0;i<count;i++){
+   const x=queue[i]%s,y=Math.floor(queue[i]/s);
+   sx+=x;sy+=y;xx+=x*x;yy+=y*y;xy+=x*y;
+  }
+  const angle=.5*Math.atan2(2*(xy-sx*sy/count),xx-yy-(sx*sx-sy*sy)/count);
+  const dx=Math.cos(angle),dy=Math.sin(angle),len=steps+1;
+  const run=new Set();
+  for(let t=-len;t<=len;t++)run.add(Math.round(t*dx)+Math.round(t*dy)*s);
+  const footprint=new Set(),margin=new Set();
+  for(const offset of run){
+   for(const d of disk)footprint.add(d+offset);
+   for(const d of border)margin.add(d+offset);
+  }
+  for(const d of footprint)margin.delete(d);
+  let best=-Infinity,center=-1;
+  for(let i=0;i<count;i++){
+   const p=queue[i];
+   let score=0,ok=true;
+   for(const d of footprint){
+    if(labels[p+d]===id)score++;
+    else if(!editable[p+d]||next[p+d]>=layer){ok=false;break}
+   }
+   if(!ok)continue;
+   for(const d of margin)if(labels[p+d]!==id&&next[p+d]>=layer){
+    score-=.85;
+    if(four.some(k=>footprint.has(d+k))){ok=false;break}
+   }
+   if(!ok)continue;
+   if(score>best){best=score;center=p}
+  }
+  if(center<0||best<0)continue;
+  const value=levels[center]===firstGray?firstGray+1:levels[center];
+  for(const d of footprint)if(next[center+d]<layer)next[center+d]=value;
+ }
+}
+function detailChange(crop,layer,risk,op,steps,brush,ends,width){
+ const {size:s,levels,editable}=crop;
+ const around=[-s,1-s,1,1+s,s,s-1,-1,-1-s];
+ const next=levels.slice();
+ const safe=l=>l===ends[0]+1?ends[0]:l;
+ // Restrict growth to one pixel per pass. Consecutive neighbours are
+ // checked on the live contour to avoid cutting a stroke or joining holes.
+ if(op==='islands')fitIslands(crop,layer,risk,steps,width,next,ends[0]+1);
+ for(let pass=0;pass<steps&&op!=='manual'&&op!=='islands';pass++){
+  const old=next.slice();
+  for(let j=0;j<old.length;j++){
+   const p=pass%2?old.length-1-j:j;
+   if(!editable[p])continue;
+   const bright=old[p]>=layer;
+   if((op==='bold'&&!bright)||((op==='light'||op==='gap')&&bright))continue;
+   let n=0,candidate=0,transitions=0,near=false;
+   for(let k=0;k<8;k++){
+    const q=p+around[k];
+    if((next[q]>=layer)!==(next[p+around[(k+1)%8]]>=layer))transitions++;
+    if((old[q]>=layer)===bright||!editable[q])continue;
+    n++;
+    if(k%2===0||op==='smooth'){
+     const v=safe(old[q]);
+     if((v>=layer)===bright)continue;
+     if(!candidate||Math.abs(v-layer)<Math.abs(candidate-layer))candidate=v;
+    }
+    if(risk[q]===2||risk[q]===3||old[q]!==levels[q])near=true;
+   }
+   if(!candidate)continue;
+   if(op==='smooth'){
+    if(n<5)continue;
+   }else if(op==='gap'){
+    if(!near||transitions!==2)continue;
+    // Avoid consuming a narrow dark stroke to rescue a white opening.
+    if(risk[p]===1&&n>=3)continue;
+   }
+   next[p]=candidate;
+  }
+ }
+ for(const [p,value] of brush)if(editable[p])next[p]=value||levels[p];
+ return next;
+}
+function detailCommit(crop,next){
+ const result=state.local?.slice()||plane(),{levels,editable,size,x,y}=crop;
+ for(let p=0;p<levels.length;p++)if(editable[p]&&levels[p]!==next[p]){
+  result[(y+Math.floor(p/size))*N+x+p%size]=next[p];
+ }
+ return result;
+}
+
+function setupDetail(){
+ $('detailOpen').onclick=()=>{
+  closeTone();flush();
+  if(currentRegion()?.locked||currentRegion()?.part==='solid'){
+   toast('请先切换到可编辑的人物区域');return;
+  }
+  dialog('局部可打印性优化',`
+   <div id="detailLayout">
+    <div id="detailLeft">
+     <div class="row"><strong>框选细节</strong><span id="detailScope"></span></div>
+     <canvas id="detailMap" width="1024" height="1024" tabindex="0" aria-label="点击定位或拖动框选，方向键微调"></canvas>
+     <label class="row">范围 <input type="range" id="detailSide" min="32" max="384" step="1"><output id="detailSize"></output></label>
+     <p>点击定位或拖动框选，方向键微调。移动选框会清空本次手绘。</p>
+     <p id="detailHint"></p>
+    </div>
+    <div id="detailRight">
+     <div class="row detailTop"><div id="detailTabs" class="miniTabs">
+      <button data-detail="model">模型</button><button data-detail="risk">风险</button><button data-detail="paths">模拟走线</button>
+     </div><label>线宽 <select id="detailWidth" aria-label="检查线宽">
+      <option value="0.32">0.32 mm</option><option value="0.36">0.36 mm</option><option value="0.40">0.40 mm</option>
+      <option selected value="0.42">0.42 mm</option><option value="0.48">0.48 mm</option>
+     </select></label></div>
+     <div id="detailPair">
+      <div><canvas id="detailBefore" width="512" height="512"></canvas><span>原始</span></div>
+      <div><canvas id="detailAfter" width="512" height="512" aria-label="优化结果，启用画笔后可手动修整"></canvas><i id="detailCursor" hidden></i><span>优化后</span></div>
+     </div>
+     <div id="detailKey"><span>暗缝易粘连</span><span>亮线易丢失</span><span>孤岛放不下线宽</span></div>
+     <label class="row" id="detailZ">检查层 <input id="detailLayer" type="range"><output id="detailHeight"></output></label>
+     <div class="row detailEdit">
+      <select id="detailMode" aria-label="局部优化方式">
+       <option value="islands">保留小亮块</option>
+       <option value="gap">拓宽亮缝</option><option value="bold">加粗暗线</option><option value="light">细化暗线</option>
+       <option value="smooth">简化细节</option><option value="manual">仅手绘</option>
+      </select>
+      <label class="row">强度 <input type="range" min="1" max="4" value="1" id="detailSteps"><output id="detailAmount"></output></label>
+     </div>
+     <div class="row" id="detailBrush">
+      <select id="detailPen" aria-label="在右图修整">
+       <option value="off">手绘关闭</option><option value="dark">补黑</option><option value="white">补白</option><option value="restore">恢复原状</option>
+      </select>
+      <label class="row">笔径 <input id="detailRadius" type="range" min="1" max="18" value="7"><output id="detailMM"></output></label>
+      <button id="detailUndo" title="撤回上一笔">撤笔</button>
+     </div>
+     <label id="detailReplaceLabel"><input type="checkbox" id="detailReplace">允许修改手动固定层</label>
+     <div id="detailStats" role="status"></div>
+     <div class="row detailActions"><small>仅修改框内人物，支持撤销</small><button id="detailCancel" class="outline">取消</button><button id="detailApply" class="primary">应用优化</button></div>
+    </div>
+   </div>`);
+  $('dialog').className='detailWindow';
+  const map=$('detailMap'),ctx=map.getContext('2d'),pen=$('detailPen'),after=$('detailAfter');
+  const layer=$('detailLayer'),range=$('detailSide'),steps=$('detailSteps'),width=$('detailWidth'),radius=$('detailRadius');
+  const op=$('detailMode'),replace=$('detailReplace'),undo=$('detailUndo');
+  const mm=60/N,base=state.base-1,[black,gray,white]=state.ends;
+  const before=document.createElement('canvas');before.width=before.height=N;
+  const img=new ImageData(N,N);paintBuffer(img.data,zmap);before.getContext('2d').putImageData(img,0,0);
+  const saved=state.detailBox;
+  const valid=saved&&[saved.x,saved.y,saved.side].every(Number.isInteger)&&
+   saved.side>=32&&saved.side<=384&&saved.x>=0&&saved.y>=0&&saved.x+saved.side<=N&&saved.y+saved.side<=N;
+  let box=valid?{x:saved.x,y:saved.y,side:saved.side}:{x:432,y:432,side:160};
+  let mode=valid?'model':'risk',crop,next,oldRisk,risk,brush=new Map(),history=[],drag,stroke,raf=0;
+  const colors=toneColors(false),flags=[null,[251,52,93],[255,148,0],[0,201,234]];
+  layer.min=black+1;layer.max=white;layer.value=gray+1;
+  range.value=box.side;
+  $('detailScope').textContent=currentRegion()?.name||'未分区人物';
+  $('detailReplaceLabel').hidden=!state.local;
+  function drawMap(){
+   const {x,y,side}=box;
+   ctx.drawImage(before,0,0);
+   ctx.fillStyle='#0a192a77';ctx.beginPath();ctx.rect(0,0,N,N);ctx.rect(x,y,side,side);ctx.fill('evenodd');
+   ctx.strokeStyle='#072c36';ctx.lineWidth=7;ctx.strokeRect(x,y,side,side);
+   ctx.strokeStyle='#3effd2';ctx.lineWidth=4;ctx.strokeRect(x,y,side,side);
+   $('detailSize').textContent=(side*mm).toFixed(1)+' mm';
+   range.value=side;slider(range);
+  }
+  function drawCrop(canvas,levels,marks){
+   const c=canvas.getContext('2d'),{size,pad}=crop,side=box.side,L=+layer.value;
+   if(mode==='paths'){
+    const absolute=levels.map(v=>v?v+base:0);
+    const lines=estimatePaths(absolute,L+base,+width.value,crop);
+    c.save();c.fillStyle='#334152';c.fillRect(0,0,512,512);
+    const scale=512/(side*mm);c.scale(scale,scale);c.translate(-pad*mm,-pad*mm);
+    c.lineCap=c.lineJoin='round';
+    for(const factor of [1,.77]){
+     c.lineWidth=+width.value*factor;c.strokeStyle=factor===1?'#94a5af':'#fff';
+     c.beginPath();
+     for(let j=0;j<lines.length;j+=5)if(lines[j+4]){
+      c.moveTo(lines[j],lines[j+1]);c.lineTo(lines[j+2],lines[j+3]);
+     }
+     c.stroke();
+    }
+    c.restore();return;
+   }
+   const small=document.createElement('canvas');small.width=small.height=side;
+   const b=small.getContext('2d'),image=b.createImageData(side,side);
+   for(let j=0,k=0;j<side;j++)for(let i=0,p=(pad+j)*size+pad;i<side;i++,k+=4,p++){
+    const col=mode==='risk'&&crop.editable[p]&&marks[p]?flags[marks[p]]:colors[levels[p]];
+    image.data[k]=col[0];image.data[k+1]=col[1];image.data[k+2]=col[2];image.data[k+3]=255;
+   }
+   b.putImageData(image,0,0);c.imageSmoothingEnabled=false;c.drawImage(small,0,0,512,512);
+  }
+  function update(){
+   if(raf)cancelAnimationFrame(raf);raf=0;
+   const L=+layer.value,W=+width.value;
+   if(!crop)crop=detailCrop(box,replace.checked);
+   const {levels,editable,size}=crop;
+   oldRisk??=detailRisk(levels,size,L,W);
+   next=detailChange(crop,L,oldRisk,op.value,+steps.value,brush,state.ends,W);
+   risk=detailRisk(next,size,L,W);
+   let a=0,b=0,changes=0,allowed=0;
+   for(let p=0;p<levels.length;p++)if(editable[p]){
+    allowed++;if(oldRisk[p])a++;if(risk[p])b++;if(levels[p]!==next[p])changes++;
+   }
+   for(const el of [steps,layer,radius])slider(el);
+   steps.disabled=op.value==='manual';radius.disabled=pen.value==='off';
+   $('detailHeight').textContent='第 '+(base+L)+' 层 · '+palette(state.codes[codeOf(L)]).name;
+   $('detailMM').textContent=(radius.value*mm).toFixed(2)+' mm';
+   $('detailAmount').textContent=steps.value+' 级';
+   $('detailApply').disabled=!changes;undo.disabled=!history.length;
+   $('detailStats').textContent=allowed?'预计风险面积 '+(a*mm*mm).toFixed(2)+' → '+(b*mm*mm).toFixed(2)+' mm² · 改动 '+changes.toLocaleString()+' 点':'框内没有可编辑点，请检查分区与固定层';
+   $('detailHint').textContent=mode==='paths'?'模拟按固定线宽估算，细节可能与变线宽切片不同。线宽设置仅用于检查和优化。':
+    pen.value!=='off'?'在优化后画面上涂抹，可补黑、补白或恢复原状。检查层用于分析，画笔修改实际高度。':
+    op.value==='islands'?'沿小亮块的长边留出一段走线。青色标记适用此操作。没有青色时，可切换优化方式。':'按检查层区分亮暗。风险面积按线宽估算，请同时检查笔画是否完整。';
+   $('detailStats').classList.toggle('warn',b>a||!allowed);
+   $('detailKey').hidden=mode!=='risk';
+   for(const btn of all('[data-detail]')){
+    const on=btn.dataset.detail===mode;btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',on);
+   }
+   drawCrop($('detailBefore'),levels,oldRisk);drawCrop(after,next,risk);
+  }
+  function request(){if(!raf)raf=requestAnimationFrame(update)}
+  function locate(cx,cy,side){
+   const x=clamp(Math.round(cx-side/2),0,N-side),y=clamp(Math.round(cy-side/2),0,N-side);
+   if(x===box.x&&y===box.y&&side===box.side)return;
+   box={x,y,side};crop=oldRisk=null;history=[];brush.clear();drawMap();request();
+  }
+  const position=(e,el,n)=>{
+   const b=el.getBoundingClientRect();
+   return [clamp((e.clientX-b.left)*n/b.width,0,n-1),clamp((e.clientY-b.top)*n/b.height,0,n-1)];
+  };
+  map.onpointerdown=e=>{
+   if(e.button!==0||drag)return;
+   map.setPointerCapture(e.pointerId);map.focus({preventScroll:true});drag=position(e,map,N);
+  };
+  map.onpointermove=e=>{
+   if(!drag)return;
+   const [x,y]=position(e,map,N),[a,b]=drag,delta=Math.max(Math.abs(a-x),Math.abs(b-y));
+   if(delta>6)locate((a+x)/2,(b+y)/2,clamp(Math.round(delta),32,384));
+  };
+  map.onpointerup=e=>{
+   if(!drag)return;
+   const [x,y]=position(e,map,N);
+   if(Math.max(Math.abs(drag[0]-x),Math.abs(drag[1]-y))<=6)locate(x,y,box.side);
+   else map.onpointermove(e);
+   drag=null;
+  };
+  map.onlostpointercapture=()=>drag=null;
+  map.onkeydown=e=>{
+   if(!e.key.startsWith('Arrow'))return;
+   e.preventDefault();const delta=e.shiftKey?8:1;
+   locate(box.x+box.side/2+delta*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),
+    box.y+box.side/2+delta*((e.key==='ArrowDown')-(e.key==='ArrowUp')),box.side);
+  };
+  range.oninput=()=>locate(box.x+box.side/2,box.y+box.side/2,+range.value);
+  for(const el of [width,layer])el.oninput=()=>{oldRisk=null;request()};
+  for(const btn of all('[data-detail]'))btn.onclick=()=>{mode=btn.dataset.detail;update()};
+  replace.onchange=()=>{crop=null;update()};
+  steps.oninput=radius.oninput=request;
+  op.onchange=()=>{if(op.value==='manual'&&pen.value==='off')pen.value='white';pen.onchange()};
+  pen.onchange=()=>{
+   after.classList.toggle('painting',pen.value!=='off');
+   if(pen.value!=='off'&&mode==='paths')mode='model';
+   update();
+  };
+  function dab(e){
+   if(!stroke||!crop)return;
+   const [x,y]=position(e,after,box.side),[u,v]=stroke,diam=+radius.value,r=diam/2;
+   const value=pen.value==='dark'?1:pen.value==='white'?white:0;
+   const length=Math.max(1,Math.ceil(Math.hypot(x-u,y-v)));
+   for(let k=1;k<=length;k++){
+    const cx=Math.round(u+(x-u)*k/length),cy=Math.round(v+(y-v)*k/length);
+    for(let j=-Math.floor(r);j<=r;j++)for(let i=-Math.floor(r);i<=r;i++){
+     if(i*i+j*j>r*r)continue;
+     const p=(cy+j+crop.pad)*crop.size+cx+i+crop.pad;
+     if(crop.editable[p])brush.set(p,value);
+    }
+   }
+   stroke=[x,y];request();
+  }
+  after.onpointerdown=e=>{
+   if(e.button!==0||stroke||pen.value==='off')return;
+   if(raf)update();
+   after.setPointerCapture(e.pointerId);history.push(new Map(brush));if(history.length>20)history.shift();
+   stroke=position(e,after,box.side);dab(e);
+  };
+  after.onpointermove=e=>{
+   const cursor=$('detailCursor');
+   if(pen.value==='off'){cursor.hidden=true;return}
+   cursor.hidden=false;
+   const b=after.getBoundingClientRect();
+   cursor.style.width=cursor.style.height=radius.value*b.width/box.side+'px';
+   cursor.style.left=(e.clientX-b.left)+'px';cursor.style.top=(e.clientY-b.top)+'px';
+   dab(e);
+  };
+  after.onpointerleave=()=>$('detailCursor').hidden=true;
+  after.onpointerup=e=>{dab(e);stroke=null};
+  after.onlostpointercapture=()=>stroke=null;
+  undo.onclick=()=>{if(history.length)brush=history.pop();update()};
+  $('detailCancel').onclick=closeDialog;
+  $('dialog').addEventListener('close',()=>{if(raf)cancelAnimationFrame(raf)},{once:true});
+  $('detailApply').onclick=()=>{
+   update();if($('detailApply').disabled)return;
+   save();state.detailBox={...box};state.local=detailCommit(crop,next);closeDialog();
+   slices.reset();setView('flat');setTool('inspect');render();
+   toast('局部优化已写入工程 · Ctrl+Z 撤销');
+  };
+  drawMap();update();
+ };
+}
+
 // Store structured clones, keeping raster data in the local browser only.
 // Every import gets a distinct key, even if the filenames match.
 let draftDB=null,draftKey='',draftDirty=false,draftTimer=0,draftVersion=0;
@@ -3421,7 +3855,7 @@ function setupApp(){
  });
 }
 async function start(){
- icons();setupMask();setupLayers();setupCurve();setupStage();setupRegions();setupSmart();setupRepair();setupMerge();setupTaper();slices.setup();setupApp();
+ icons();setupMask();setupLayers();setupCurve();setupStage();setupRegions();setupSmart();setupRepair();setupMerge();setupTaper();setupDetail();slices.setup();setupApp();
  const [pix,ref]=await Promise.all([unpack(DATA.pixels),unpack(DATA.reference)]);
  demoPixels=new Uint8Array(pix);refZ=new Uint16Array(ref);paintBuffer(refOut.data,refZ,true);
  loadArtwork(demoPixels,'黑死牟',true);await setupDrafts();flush();$('busy').hidden=true;

@@ -1,7 +1,11 @@
 // Approximate a 60 mm slice from its mask. Distances are in sample pitches.
 // Extract inset contours using marching squares, then fill diagonally.
-function estimatePaths(levels,layer,width){
- const stride=N+2,step=60/N,space=width/step;
+function estimatePaths(levels,layer,width,crop){
+ const pitch=60/N;
+ return estimateSquare(levels,layer,width,pitch,crop?.size||N,crop?.x||0,crop?.y||0);
+}
+function estimateSquare(levels,layer,width,step,N,originX,originY){
+ const stride=N+2,space=width/step;
  const d=new Float32Array(stride*stride),diag=Math.SQRT2;
  for(let y=1;y<=N;y++)for(let x=1,p=y*stride+1,i=(y-1)*N;x<=N;x++,p++,i++){
   if(levels[i]>=layer)d[p]=Math.min(d[p-1]+1,d[p-stride]+1,d[p-stride-1]+diag,d[p-stride+1]+diag);
@@ -52,11 +56,13 @@ function estimatePaths(levels,layer,width){
    }
   }
  }
- contour(.5+space*1.45);contour(.5+space*.5);
+ // Keep a one-bead ridge when its centre falls on an integer sample.
+ contour(.5+space*1.45);contour(Math.min(.5+space*.5,Math.floor(space*.5)+.96));
  let reverse=false;
  const inset=space*2.20+.5;
- for(let intercept=-N;intercept<=N;intercept+=space*diag*.94){
-  const off=Math.round(intercept),left=Math.max(0,-off),right=Math.min(N,N-off);
+ const full=Math.round(60/step),phase=layer%2?originX-originY:N-full+originX+originY;
+ for(let intercept=-full;intercept<=full;intercept+=space*diag*.94){
+  const off=Math.round(intercept)+phase,left=Math.max(0,-off),right=Math.min(N,N-off);
   let drawing=false,ax,ay,bx,by;
   for(let i=left;i<=right;i++){
    const x=reverse?right-1-(i-left):i,y=layer%2?x+off:N-1-x-off;

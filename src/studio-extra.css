@@ -144,6 +144,55 @@ body:has(.pathView) #toast{bottom:auto;top:138px}
 #tipStats{border-radius:6px;background:var(--soft);color:#106c5b;padding:9px 10px;margin:14px 0 8px;font-size:13px}
 #tipSide .row{gap:6px}
 #tipSide .tipActions{justify-content:flex-end}
+#detailTools{gap:7px}
+#detailTools button{flex:1 0 auto;white-space:nowrap;padding:0 6px}
+#dialog.detailWindow{width:min(1050px,96vw);max-width:96vw;max-height:96dvh;overscroll-behavior:contain}
+#detailLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(425px,1.22fr);gap:24px;align-items:start}
+#detailLayout .row{gap:8px}
+#detailLeft strong{font-size:14px}
+#detailLeft .row:first-child{height:33px}
+#detailScope{margin-left:auto;color:var(--muted)}
+#detailLeft p,#detailLayout small{font-size:12px;color:var(--muted)}
+#detailMap{display:block;width:min(100%,55dvh);touch-action:none;cursor:crosshair;margin:10px auto 14px;border-radius:6px}
+#detailLayout select{height:29px;padding:0 6px;font-size:12px;flex:none}
+#detailLayout label{font-size:12px;white-space:nowrap}
+#detailLayout output{font-weight:600;font-variant-numeric:tabular-nums;color:var(--teal)}
+.detailTop{justify-content:space-between;flex-wrap:wrap}
+#detailPair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px auto 8px;max-width:66dvh}
+#detailPair div{position:relative;text-align:center;font-size:12px;color:var(--muted)}
+#detailCursor{pointer-events:none;position:absolute;border-radius:50%;transform:translate(-50%,-50%);border:1px solid white;box-shadow:0 0 0 1px #182635}
+#detailLeft #detailHint{color:var(--ink);line-height:1.55}
+#detailPair canvas{display:block;width:100%;box-shadow:0 0 0 1px var(--b);border-radius:6px;margin-bottom:6px}
+#detailAfter.painting{cursor:crosshair;touch-action:none;box-shadow:0 0 0 2px var(--teal)}
+#detailKey{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:12px}
+#detailKey span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:#fb345d;margin-right:4px}
+#detailKey span:nth-child(2)::before{background:#ff9400}
+#detailKey span:last-child::before{background:#00c9ea}
+#detailZ,.detailEdit,#detailBrush{margin-top:10px}
+#detailZ{padding-block:7px;border-block:1px solid var(--b)}
+#detailBrush label,.detailEdit label{flex:1;min-width:0}
+#detailBrush select,#detailMode{width:110px}
+#detailLayout input[type=range]{width:0;height:22px;touch-action:none}
+#detailReplaceLabel{display:flex;align-items:center;gap:4px;margin-top:8px}
+#detailUndo{font-size:12px;min-height:26px;padding:0 5px}
+#detailStats{color:#116955;background:#e9f6f1;padding:9px 10px;border-radius:7px;margin:12px 0}
+#detailStats.warn{color:#81430b;background:#fff2d9}
+#detailLayout .detailActions{justify-content:flex-end}
+.detailActions small{margin-right:auto}
+#detailLayout #detailApply{margin:0;width:auto}
+@media(max-width:780px){
+ #dialog.detailWindow{padding:13px}
+ #detailLayout{display:block}
+ #detailMap{width:min(100%,30dvh);margin:3px auto 6px}
+ #detailLeft p{line-height:1.4;margin:5px 0 10px}
+ #detailLayout .row,#detailKey{gap:5px}
+ #detailTabs button{padding:0 5px;font-size:11px}
+ #detailLayout select{padding:0 2px}
+ #detailBrush select,#detailMode{width:88px}
+ #detailKey,#detailLayout label,#detailStats,#detailLayout small{font-size:11px}
+ #detailPair{max-width:45dvh}
+ #detailRight .detailActions{position:sticky;bottom:-14px;padding:5px 0 10px;background:white}
+}
 #dialogBody #tipApply{margin:0;width:auto}
 @media(max-width:740px){
  #dialog.tipWindow{padding:12px}

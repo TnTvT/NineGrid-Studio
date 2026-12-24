@@ -18,7 +18,7 @@ if __name__=='__main__':
         '/*! '+read('Lucide-LICENSE.txt')+' */',
         'const ICONS='+read('icons.json')+';',
         'const DATA='+read('data.json').replace('</','<\\/')+';',
-        *[read(x+'.js') for x in ('engine','gcode','path-estimate','paths','slices','relief','export','ui','mask','curve','tone','merge','stage','project','regions','smart','repair','taper','drafts','app')]
+        *[read(x+'.js') for x in ('engine','gcode','path-estimate','paths','slices','relief','export','ui','mask','curve','tone','merge','stage','project','regions','smart','repair','taper','detail','detail-ui','drafts','app')]
     ]))
     (root/'docs').mkdir(exist_ok=True)
     for target in (root/'NineGrid Studio.html',root/'docs/index.html'):

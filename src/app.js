@@ -91,7 +91,7 @@ function setupApp(){
  });
 }
 async function start(){
- icons();setupMask();setupLayers();setupCurve();setupStage();setupRegions();setupSmart();setupRepair();setupMerge();setupTaper();slices.setup();setupApp();
+ icons();setupMask();setupLayers();setupCurve();setupStage();setupRegions();setupSmart();setupRepair();setupMerge();setupTaper();setupDetail();slices.setup();setupApp();
  const [pix,ref]=await Promise.all([unpack(DATA.pixels),unpack(DATA.reference)]);
  demoPixels=new Uint8Array(pix);refZ=new Uint16Array(ref);paintBuffer(refOut.data,refZ,true);
  loadArtwork(demoPixels,'黑死牟',true);await setupDrafts();flush();$('busy').hidden=true;
