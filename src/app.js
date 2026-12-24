@@ -53,7 +53,15 @@ function setupApp(){
   if(e.target===$('dialog')&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))closeDialog()
  };
  $('saveProject').onclick=saveProject;
- $('import').title='导入图片或 .ninegrid 工程';
+ $('openProject').onclick=()=>$('projectFile').click();
+ $('projectFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  if(!/\.ninegrid$/i.test(file.name)){
+   toast('请选择 .ninegrid 工程。切片文件请在「3D 视图 → 走线」中导入。');return;
+  }
+  openProject(file);
+ };
  $('name').onclick=()=>{
   dialog('作品名称','<form><input aria-label="作品名称" type="text" maxlength="55" required><button class="primary">确定</button></form>');
   const el=$('dialogBody').querySelector('input');el.value=$('title').textContent;el.select();
@@ -78,6 +86,9 @@ function setupApp(){
  $('export').onclick=exportModel;
  document.addEventListener('keydown',e=>{
   if($('dialog').open||$('mergeDialog').open)return;
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='o'){
+   e.preventDefault();if(!e.repeat)$('openProject').click();return;
+  }
   if(e.target.matches('input,select,textarea')){if(e.key==='Enter')e.target.blur();return}
   const k=e.key.toLowerCase();
   if(e.ctrlKey||e.metaKey){

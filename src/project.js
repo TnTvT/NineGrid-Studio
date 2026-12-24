@@ -39,7 +39,7 @@ function saveProject(){
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/octet-stream'}));
  a.download=title+'.ninegrid';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
- toast('已保存可编辑工程，拖回画布即可继续');
+ toast('已下载 .ninegrid 文件，点「打开工程」可继续编辑');
 }
 async function openProject(file){
  try{

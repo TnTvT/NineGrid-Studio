@@ -57,7 +57,28 @@
  #smartChoices button{padding:5px}#smartChoices{gap:6px}
 }
 @media(max-width:390px){#draftLed{display:none}header h1{font-size:14px;gap:5px}.history button{padding:0 3px}#zoomBar button{padding:0 4px}#zoomBar #scale{min-width:42px}}
-@media(max-width:375px){.history button#saveProject{display:flex}.history{display:flex}.history button:not(#saveProject){display:none}}
+#fileActions{display:flex;align-items:center;gap:8px}
+#fileActions #openProject{color:var(--teal)}
+@media(max-width:1100px){
+ #fileActions{gap:6px}
+ #fileActions button{padding:0 9px;gap:5px}
+ header .rule{display:none}
+}
+@media(max-width:960px){
+ #fileActions button{font-size:12px;padding:0 7px}
+ #fileActions .icon{display:none}
+ header{gap:6px}
+}
+@media(max-width:740px){
+ header{padding:5px 10px;gap:4px}
+ header .history{display:flex}
+ #fileActions{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #fileActions button{padding:0 2px;min-width:0}
+ #fileActions #export span{overflow:hidden;text-overflow:ellipsis}
+ #workspace{top:79px}
+}
+@media(min-width:465px) and (max-width:740px){#fileActions .icon{display:block}}
+@media(max-width:360px){#fileActions button{font-size:11px}}
 
 .projectLink{color:var(--teal);white-space:nowrap;text-decoration:none}
 .projectLink:hover{text-decoration:underline}

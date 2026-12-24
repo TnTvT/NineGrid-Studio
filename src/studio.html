@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NineGrid Studio V0.7 · 浮雕编辑器</title>
+<title>NineGrid Studio V0.7.1 · 浮雕编辑器</title>
 <meta name="description" content="NineGrid Studio 让你在浏览器中分色、调节耗材层数与曲线，预览并导出四色浮雕 3MF。图片在本机处理。">
 <link rel="icon" href="data:,">
 <style>/*styles*/</style>
@@ -17,12 +17,16 @@
   <div class="history">
     <button id="undo" title="撤销 (Ctrl+Z)" data-i="Undo2"></button><button id="redo" title="重做 (Ctrl+Y)" data-i="Redo2"></button>
     <button id="reset" title="恢复初始参数" data-i="RotateCcw"></button>
-    <button id="saveProject" title="保存可编辑工程 (Ctrl+S)" data-i="Save"></button>
   </div>
   <span class="rule"></span>
-  <button id="import" class="outline"><i data-i="ImagePlus"></i>导入图片</button>
-  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.ninegrid" hidden>
-  <button id="export" class="primary"><i data-i="Download"></i><span>导出 3MF</span></button>
+  <div id="fileActions" role="group" aria-label="文件操作">
+    <button id="import" class="outline" title="导入 PNG、JPEG 或 WebP 图片"><i data-i="ImagePlus"></i>导入图片</button>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.ninegrid" hidden>
+    <button id="openProject" class="outline" title="打开可编辑的 .ninegrid 工程 (Ctrl+O)" aria-keyshortcuts="Control+O Meta+O"><i data-i="FolderOpen"></i>打开工程</button>
+    <input type="file" id="projectFile" accept=".ninegrid" hidden>
+    <button id="saveProject" class="outline" title="下载可编辑的 .ninegrid 工程 (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S"><i data-i="Save"></i>保存工程</button>
+    <button id="export" class="primary"><i data-i="Download"></i><span>导出 3MF</span></button>
+  </div>
 </header>
 <main>
 <section id="workspace" aria-label="预览工作区">

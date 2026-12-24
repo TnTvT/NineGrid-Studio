@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NineGrid Studio V0.7 · 浮雕编辑器</title>
+<title>NineGrid Studio V0.7.1 · 浮雕编辑器</title>
 <meta name="description" content="NineGrid Studio 让你在浏览器中分色、调节耗材层数与曲线，预览并导出四色浮雕 3MF。图片在本机处理。">
 <link rel="icon" href="data:,">
 <style>:root{--ink:#202a30;--muted:#62707b;--b:#dce3e6;--light:#f3f6f7;--teal:#087f69;--soft:#e3f5ef;--w:clamp(342px,26vw,395px);--pad:22px;--shadow:0 2px 5px #1d383e0a,0 4px 16px #23373e06}
@@ -367,7 +367,28 @@ aside section{padding-block:8px 10px}.controls{margin-top:6px;gap:6px}#segContro
  #smartChoices button{padding:5px}#smartChoices{gap:6px}
 }
 @media(max-width:390px){#draftLed{display:none}header h1{font-size:14px;gap:5px}.history button{padding:0 3px}#zoomBar button{padding:0 4px}#zoomBar #scale{min-width:42px}}
-@media(max-width:375px){.history button#saveProject{display:flex}.history{display:flex}.history button:not(#saveProject){display:none}}
+#fileActions{display:flex;align-items:center;gap:8px}
+#fileActions #openProject{color:var(--teal)}
+@media(max-width:1100px){
+ #fileActions{gap:6px}
+ #fileActions button{padding:0 9px;gap:5px}
+ header .rule{display:none}
+}
+@media(max-width:960px){
+ #fileActions button{font-size:12px;padding:0 7px}
+ #fileActions .icon{display:none}
+ header{gap:6px}
+}
+@media(max-width:740px){
+ header{padding:5px 10px;gap:4px}
+ header .history{display:flex}
+ #fileActions{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #fileActions button{padding:0 2px;min-width:0}
+ #fileActions #export span{overflow:hidden;text-overflow:ellipsis}
+ #workspace{top:79px}
+}
+@media(min-width:465px) and (max-width:740px){#fileActions .icon{display:block}}
+@media(max-width:360px){#fileActions button{font-size:11px}}
 
 .projectLink{color:var(--teal);white-space:nowrap;text-decoration:none}
 .projectLink:hover{text-decoration:underline}
@@ -525,12 +546,16 @@ body:has(.pathView) #toast{bottom:auto;top:138px}
   <div class="history">
     <button id="undo" title="撤销 (Ctrl+Z)" data-i="Undo2"></button><button id="redo" title="重做 (Ctrl+Y)" data-i="Redo2"></button>
     <button id="reset" title="恢复初始参数" data-i="RotateCcw"></button>
-    <button id="saveProject" title="保存可编辑工程 (Ctrl+S)" data-i="Save"></button>
   </div>
   <span class="rule"></span>
-  <button id="import" class="outline"><i data-i="ImagePlus"></i>导入图片</button>
-  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.ninegrid" hidden>
-  <button id="export" class="primary"><i data-i="Download"></i><span>导出 3MF</span></button>
+  <div id="fileActions" role="group" aria-label="文件操作">
+    <button id="import" class="outline" title="导入 PNG、JPEG 或 WebP 图片"><i data-i="ImagePlus"></i>导入图片</button>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.ninegrid" hidden>
+    <button id="openProject" class="outline" title="打开可编辑的 .ninegrid 工程 (Ctrl+O)" aria-keyshortcuts="Control+O Meta+O"><i data-i="FolderOpen"></i>打开工程</button>
+    <input type="file" id="projectFile" accept=".ninegrid" hidden>
+    <button id="saveProject" class="outline" title="下载可编辑的 .ninegrid 工程 (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S"><i data-i="Save"></i>保存工程</button>
+    <button id="export" class="primary"><i data-i="Download"></i><span>导出 3MF</span></button>
+  </div>
 </header>
 <main>
 <section id="workspace" aria-label="预览工作区">
@@ -2752,7 +2777,7 @@ function saveProject(){
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/octet-stream'}));
  a.download=title+'.ninegrid';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
- toast('已保存可编辑工程，拖回画布即可继续');
+ toast('已下载 .ninegrid 文件，点「打开工程」可继续编辑');
 }
 async function openProject(file){
  try{
@@ -3817,7 +3842,15 @@ function setupApp(){
   if(e.target===$('dialog')&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))closeDialog()
  };
  $('saveProject').onclick=saveProject;
- $('import').title='导入图片或 .ninegrid 工程';
+ $('openProject').onclick=()=>$('projectFile').click();
+ $('projectFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  if(!/\.ninegrid$/i.test(file.name)){
+   toast('请选择 .ninegrid 工程。切片文件请在「3D 视图 → 走线」中导入。');return;
+  }
+  openProject(file);
+ };
  $('name').onclick=()=>{
   dialog('作品名称','<form><input aria-label="作品名称" type="text" maxlength="55" required><button class="primary">确定</button></form>');
   const el=$('dialogBody').querySelector('input');el.value=$('title').textContent;el.select();
@@ -3842,6 +3875,9 @@ function setupApp(){
  $('export').onclick=exportModel;
  document.addEventListener('keydown',e=>{
   if($('dialog').open||$('mergeDialog').open)return;
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='o'){
+   e.preventDefault();if(!e.repeat)$('openProject').click();return;
+  }
   if(e.target.matches('input,select,textarea')){if(e.key==='Enter')e.target.blur();return}
   const k=e.key.toLowerCase();
   if(e.ctrlKey||e.metaKey){
